@@ -64,8 +64,11 @@ Use the following template for each entry:
 ### Change ID: GOV-CHG-XXXX
 
 **Date:**  
+
 **Change Type:** (Amendment / Update / Clarification)  
+
 **Affected Document(s):**  
+
 **Summary of Change:**  
 
 **Rationale:**  
@@ -73,10 +76,19 @@ Use the following template for each entry:
 **Risk Assessment:** (Low / Medium / High)  
 
 **Approval Authority:**  
+
 **Review Reference:** (if applicable)
 
-**Effective Version:**  
-```
+**Effective Version:**
+
+**Related Change Request ID:** 
+ 
+**Related Incident ID (if any):** 
+ 
+**L4 Clearance Record:**  
+
+**Rollback Reference (if applicable):**  
+
 
 ---
 

@@ -9,6 +9,18 @@ Governance is a **first-class system component**, not an afterthought.
 
 ---
 
+## Normative Authority Anchor
+
+The ultimate source of governance authority, identity invariants,
+and veto power is defined in:
+
+- `Architecture/L4/TM3_L4_Governance_Identity_Layer_Deep_Dive.md`
+
+All governance artifacts in this directory exist to *enforce*,
+not reinterpret, the constraints defined at L4.
+
+---
+
 ## Governance Principle
 
 > **No capability change without governance.  

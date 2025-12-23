@@ -73,6 +73,9 @@ Role assignment must be explicit and recorded.
 
 No reviewer may approve beyond their authorized risk level.
 
+Governance Authority decisions represent L4 authority
+and may not be overridden by any lower review body.
+
 ---
 
 ## 5. Review Process

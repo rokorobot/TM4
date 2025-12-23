@@ -57,6 +57,18 @@ No lower layer may bypass or override governance decisions.
 
 ---
 
+## 3.5 Mapping: L4 Responsibilities to Governance Enforcement
+
+| L4 Responsibility  | Governance Mechanism |
+|------------------  |---------------------|
+| Value stability    | Value Registry + CR + Change Log |
+| Identity invariants | Incident Reports + Governance Review |
+| Absolute veto power | Review Protocols (Governance Authority) |
+| Drift intolerance | Incident Reports (Critical severity) |
+| Human-in-the-loop | Review Protocols + Attribution rules |
+
+---
+
 ## 4. Governance Roles
 
 The following roles are recognized at the system level:

@@ -105,7 +105,15 @@ No CR may bypass its required review stage.
 
 ---
 
-## 7. Deployment Rules
+## 7. L4 Clearance Requirement (Non-Negotiable)
+
+No Change Request that affects persistent behavior, values,
+identity boundaries, or cross-run learning MAY be deployed
+without explicit L4 Governance clearance.
+
+---
+
+## 8. Deployment Rules
 
 Approved CRs:
 
@@ -117,7 +125,7 @@ Direct production mutation is prohibited.
 
 ---
 
-## 8. Rollback and Failure Handling
+## 9. Rollback and Failure Handling
 
 Each CR MUST define:
 
@@ -132,7 +140,7 @@ Rollback is mandatory on:
 
 ---
 
-## 9. Rejected Change Requests
+## 10. Rejected Change Requests
 
 Rejected CRs:
 
@@ -144,7 +152,7 @@ Rejected CRs remain part of the governance record.
 
 ---
 
-## 10. Audit and Traceability
+## 11. Audit and Traceability
 
 All CRs must be:
 
@@ -157,7 +165,7 @@ Untraceable changes invalidate compliance.
 
 ---
 
-## 11. Architectural Invariants
+## 12. Architectural Invariants
 
 The following invariants must always hold:
 
