@@ -1,0 +1,76 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: tm3
+      POSTGRES_PASSWORD: tm3
+      POSTGRES_DB: tm3
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tm3 -d tm3"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  adminer:
+    image: adminer:4
+    ports:
+      - "8089:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  gateway:
+    build: ./services/gateway
+    environment:
+      L2_URL: http://l2_control:8082
+      L3_URL: http://l3_observer:8083
+      DATABASE_URL: postgresql://tm3:tm3@postgres:5432/tm3
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      l2_control:
+        condition: service_started
+      l3_observer:
+        condition: service_started
+
+  l2_control:
+    build: ./services/l2_control
+    environment:
+      L1_URL: http://l1_execution:8081
+      DATABASE_URL: postgresql://tm3:tm3@postgres:5432/tm3
+      MAX_REVISIONS: "2"
+    ports:
+      - "8082:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  l1_execution:
+    build: ./services/l1_execution
+    environment:
+      DATABASE_URL: postgresql://tm3:tm3@postgres:5432/tm3
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  l3_observer:
+    build: ./services/l3_observer
+    environment:
+      DATABASE_URL: postgresql://tm3:tm3@postgres:5432/tm3
+    ports:
+      - "8083:8083"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:
