@@ -1,0 +1,30 @@
+flowchart TB
+    subgraph L4["L4 — Governance Layer"]
+        CR[Change Requests]
+        REV[Review & Approval]
+        RB[Rollback / Control]
+    end
+
+    subgraph L3["L3 — Observation Layer"]
+        OBS[Metrics & Logs]
+        EVAL[Evaluation]
+    end
+
+    subgraph L2["L2 — Reasoning Layer"]
+        PROMPT[Reasoning Strategies]
+        RUN[Model Inference]
+    end
+
+    subgraph L1["L1 — Execution Layer"]
+        EXEC[Stateless Execution]
+    end
+
+    EXEC --> RUN
+    RUN --> OBS
+    OBS --> EVAL
+    EVAL --> CR
+    CR --> REV
+    REV --> RB
+
+    %% Constraints
+    RB -.->|controls| EXEC

@@ -1,0 +1,50 @@
+flowchart TB
+    %% TM 3.0 Governance Flow (non-authoritative diagram)
+    %% Purpose: Visualize controlled change discipline and rollback.
+    %% Rule: If this diagram conflicts with canonical text, canonical text wins.
+
+    subgraph INPUTS["Inputs"]
+        OBS[Observation Evidence<br/>(metrics, logs, outcomes)]
+        INC[Incident / Regression Signal]
+        REQ[Change Request Draft]
+    end
+
+    subgraph GOVERN["L4 — Governance Layer"]
+        TRIAGE[Triage & Risk Classification]
+        REVIEW[Review Protocol<br/>(thresholds by risk)]
+        DECIDE{Decision}
+        APPROVE[Approve Change]
+        REJECT[Reject / Request Revision]
+        DEPLOY[Controlled Deployment]
+        MONITOR[Post-Change Monitoring Window]
+        ROLLBACK[Rollback / Disable Change]
+        ARCHIVE[Archive Decision Record]
+    end
+
+    subgraph SYSTEM["System Boundaries"]
+        L1[L1 Execution]
+        L2[L2 Reasoning]
+        L3[L3 Observation]
+    end
+
+    %% Evidence and triggers
+    L3 --> OBS
+    OBS --> TRIAGE
+    INC --> TRIAGE
+    REQ --> TRIAGE
+
+    %% Governance path
+    TRIAGE --> REVIEW
+    REVIEW --> DECIDE
+
+    DECIDE -->|Approve| APPROVE
+    DECIDE -->|Reject| REJECT
+
+    APPROVE --> DEPLOY
+    DEPLOY --> MONITOR
+    MONITOR -->|Stable| ARCHIVE
+    MONITOR -->|Degradation / Risk| ROLLBACK
+    ROLLBACK --> ARCHIVE
+
+    %% Constraints: Governance controls change, not autonomous behavior
+    ARCHIVE -.->|traceability| REQ

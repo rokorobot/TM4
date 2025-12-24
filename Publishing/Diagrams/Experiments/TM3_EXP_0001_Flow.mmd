@@ -1,0 +1,40 @@
+flowchart TB
+    %% TM 3.0 Experiment Flow — EXP-0001 (non-authoritative diagram)
+    %% Purpose: Show experiment-driven learning without direct system modification.
+
+    subgraph PREP["Preparation"]
+        HYP[Hypothesis]
+        MET[Metrics & Success/Fail Criteria]
+        REG[Experiment Registration<br/>(ID, scope, inputs)]
+    end
+
+    subgraph RUN["Execution (Isolated)"]
+        BASE[Baseline Run]
+        VAR[Variant Run<br/>(new strategy / prompt / config)]
+        LOG[Collect Logs & Artifacts]
+    end
+
+    subgraph EVAL["Evaluation"]
+        COMP[Compare Baseline vs Variant]
+        JUDGE[Decision: Pass?]
+        NEG[Record Negative Result]
+        POS[Record Positive Result]
+    end
+
+    subgraph GOV["Governance Gate (L4)"]
+        CR[Change Request Proposal]
+        REVIEW[Review & Approval]
+        DEPLOY[Controlled Deployment]
+        ARCH[Archive Experiment Record]
+    end
+
+    HYP --> MET --> REG
+    REG --> BASE --> LOG
+    REG --> VAR --> LOG
+    LOG --> COMP --> JUDGE
+
+    JUDGE -->|Fail| NEG --> ARCH
+    JUDGE -->|Pass| POS --> CR --> REVIEW
+
+    REVIEW -->|Approved| DEPLOY --> ARCH
+    REVIEW -->|Rejected| ARCH
