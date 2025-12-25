@@ -1,0 +1,123 @@
+from __future__ import annotations
+
+import time
+from datetime import datetime, timezone
+from typing import Dict
+
+from .run_id import derive_run_id
+from .types import RunResult, RunSpec, TraceEvent
+from .trace.jsonl_writer import JsonlTraceWriter
+from .trace import schema
+from .model_adapters.echo import EchoAdapter
+
+
+def _utc_now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _get_adapter(name: str):
+    # Minimal registry to keep L1 simple
+    if name == "echo":
+        return EchoAdapter()
+    raise ValueError(f"Unknown adapter: {name}")
+
+
+def run(spec: RunSpec, base_runs_dir: str = "runs") -> RunResult:
+    run_id = spec.run_id or derive_run_id(spec)
+    trace = JsonlTraceWriter(run_id=run_id, base_dir=base_runs_dir)
+
+    t0 = time.perf_counter()
+
+    # Event: run_started
+    trace.append(
+        TraceEvent(
+            run_id=run_id,
+            ts=_utc_now_iso(),
+            event=schema.RUN_STARTED,
+            data={
+                "model": spec.model,
+                "adapter": spec.adapter,
+                "timeout_s": spec.timeout_s,
+                "tags": spec.tags,
+                "messages_count": len(spec.messages),
+            },
+        )
+    )
+
+    try:
+        adapter = _get_adapter(spec.adapter)
+
+        # Event: model_called (no secrets, no hidden state)
+        trace.append(
+            TraceEvent(
+                run_id=run_id,
+                ts=_utc_now_iso(),
+                event=schema.MODEL_CALLED,
+                data={
+                    "model": spec.model,
+                    "adapter": spec.adapter,
+                },
+            )
+        )
+
+        output = adapter.generate(
+            model=spec.model,
+            messages=spec.messages,
+            timeout_s=spec.timeout_s,
+        )
+
+        timing_ms = int((time.perf_counter() - t0) * 1000)
+
+        result = RunResult(
+            run_id=run_id,
+            status="ok",
+            output_text=output,
+            timing_ms=timing_ms,
+            meta={"adapter": spec.adapter, "model": spec.model},
+        )
+
+        # Event: run_completed
+        trace.append(
+            TraceEvent(
+                run_id=run_id,
+                ts=_utc_now_iso(),
+                event=schema.RUN_COMPLETED,
+                data={
+                    "status": "ok",
+                    "timing_ms": timing_ms,
+                    "output_len": len(output),
+                },
+            )
+        )
+
+        trace.write_result(
+            {
+                "run_id": result.run_id,
+                "status": result.status,
+                "output_text": result.output_text,
+                "timing_ms": result.timing_ms,
+                "meta": result.meta,
+            }
+        )
+
+        return result
+
+    except Exception as e:
+        timing_ms = int((time.perf_counter() - t0) * 1000)
+        err = f"{type(e).__name__}: {e}"
+
+        # Event: run_failed
+        trace.append(
+            TraceEvent(
+                run_id=run_id,
+                ts=_utc_now_iso(),
+                event=schema.RUN_FAILED,
+                data={"status": "error", "timing_ms": timing_ms, "error": err},
+            )
+        )
+
+        trace.write_result(
+            {"run_id": run_id, "status": "error", "error": err, "timing_ms": timing_ms}
+        )
+
+        return RunResult(run_id=run_id, status="error", error=err, timing_ms=timing_ms)

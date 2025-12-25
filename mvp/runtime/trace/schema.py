@@ -1,0 +1,6 @@
+RUN_STARTED = "run_started"
+MODEL_CALLED = "model_called"
+RUN_COMPLETED = "run_completed"
+RUN_FAILED = "run_failed"
+
+ALLOWED_EVENTS = {RUN_STARTED, MODEL_CALLED, RUN_COMPLETED, RUN_FAILED}
