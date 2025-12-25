@@ -53,7 +53,7 @@ All evaluation suites must adhere to the following principles:
 
 ## 3. Structure of Evaluation Suites
 
-The canonical structure of the `Evaluation_Suites/` directory is:
+The canonical structure of the `Evaluation_Suites/` directory is illustrative :
 
 ```
 Evaluation_Suites/
@@ -64,7 +64,8 @@ Evaluation_Suites/
 ├── Metrics/
 └── Regression_Baselines/
 ```
-
+See whole canonical repository structure:
+Foundations/Project_Repository_Structure/TM3_Project_Repository_Structure_v3.md
 ---
 
 ## 4. Suite Definitions

@@ -24,21 +24,24 @@ Those concerns live in:
 
 ```
 Architecture/
-├── README.md
-├── TM3_Architecture_L1-L4.md
-│
-├── L1/
-│   └── TM3_L1_Execution_Layer_Deep_Dive.md
-│
-├── L2/
-│   └── TM3_L2_Cognitive_Control_Layer_Deep_Dive.md
-│
-├── L3/
-│   └── TM3_L3_Metacognitive_Layer_Deep_Dive.md
-│
-└── L4/
-    └── TM3_L4_Governance_Identity_Layer_Deep_Dive.md
+│ ├── Architecture_README.md
+│ ├── TM3_Architecture_L1-L4.md
+│ ├── L1/
+│ │ ├── L1_README.md
+│ │ └── TM3_L1_Execution_Layer_Deep_Dive.md
+│ ├── L2/
+│ │ ├── L2_README.md
+│ │ └── TM3_L2_Cognitive_Control_Layer_Deep_Dive.md
+│ ├── L3/
+│ │ ├── L3_README.md
+│ │ └── TM3_L3_Metacognitive_Layer_Deep_Dive.md
+│ └── L4/
+│ ├── L4_README.md
+│ └── TM3_L4_Governance_Identity_Layer_Deep_Dive.md
+
 ```
+See whole canonical repository structure:
+Foundations/Project_Repository_Structure/TM3_Project_Repository_Structure_v3.md
 
 ---
 

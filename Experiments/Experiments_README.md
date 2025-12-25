@@ -43,7 +43,8 @@ Experiments/
 └── Retired_Experiments/
     └── README.md
 ```
-
+See whole canonical repository structure:
+Foundations/Project_Repository_Structure/TM3_Project_Repository_Structure_v3.md
 ---
 
 ## Role of Each Artifact

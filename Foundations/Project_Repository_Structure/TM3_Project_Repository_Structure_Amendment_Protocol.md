@@ -115,7 +115,21 @@ All amendments must preserve the following invariants:
 
 ---
 
-## 8. Final Clause
+## 8. Project Repository Structure (Canonical)
+
+This folder contains the canonical, versioned definitions of the
+Thinking Machine 3.0 repository structure.
+
+The current authoritative version is:
+
+- TM3_Project_Repository_Structure_v3.md
+
+All other documents must reference this file and must not redefine
+the full repository tree.
+
+---
+
+## 9. Final Clause
 
 This Amendment Protocol exists to ensure that:
 

@@ -61,6 +61,10 @@ Results/
 
 Each experiment has its own immutable subdirectory.
 
+See canonical repository structure:
+Foundations/Project_Repository_Structure/TM3_Project_Repository_Structure_v3.md
+(this local subtree is illustrative and scoped to this section).
+
 ---
 
 ## 4. Required Contents per Experiment

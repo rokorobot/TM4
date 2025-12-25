@@ -56,6 +56,11 @@ Grant_Submissions/
 
 Each subdirectory corresponds to a **funding program or class of funders**.
 
+See canonical repository structure:
+Foundations/Project_Repository_Structure/TM3_Project_Repository_Structure_v3.md
+(this local subtree is illustrative and scoped to this section).
+
+
 ---
 
 ## Horizon_Europe/
@@ -128,6 +133,22 @@ Funding follows the system — not the other way around.
 
 This directory enables funding pursuit while preserving
 the integrity, safety, and coherence of TM 3.0.
+
+---
+
+## Internal Materials
+
+The `_Internal/` subdirectory contains **internal-only working documents** used to improve
+the quality and acceptance probability of grant submissions.
+
+Contents may include:
+- reviewer red-team analyses,
+- rejection risk assessments,
+- internal checklists or strategy notes.
+
+These materials are **not part of any submission** and must never be shared externally.
+
+They exist solely to inform and strengthen the externally facing grant artifacts.
 
 ---
 

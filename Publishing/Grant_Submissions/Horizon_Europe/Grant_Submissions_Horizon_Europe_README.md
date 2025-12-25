@@ -32,6 +32,11 @@ All claims must be traceable to:
 
 If conflicts arise, canonical documents prevail.
 
+See canonical repository structure:
+Foundations/Project_Repository_Structure/TM3_Project_Repository_Structure_v3.md
+(this local subtree is illustrative and scoped to this section).
+
+
 ---
 
 ## Typical Contents
