@@ -22,6 +22,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 
 EXPECTED_EVENTS = ["run_started", "model_called", "run_completed"]
+EXPECTED_TRACE_SCHEMA_VERSION = 1
 
 
 @dataclass(frozen=True)
@@ -76,6 +77,30 @@ def _validate_events(events: List[Dict[str, Any]]) -> List[Finding]:
                 findings.append(Finding("ERROR", f"Event {idx} missing required field '{k}'."))
         if not isinstance(e.get("data"), dict):
             findings.append(Finding("ERROR", f"Event {idx} 'data' must be an object."))
+
+    # Trace schema versioning (v1)
+    versions = []
+    missing_version = False
+    for idx, e in enumerate(events, start=1):
+        v = e.get("trace_schema_version")
+        if v is None:
+            missing_version = True
+        else:
+            versions.append(v)
+
+    if missing_version and not versions:
+        # Legacy runs created before schema versioning
+        findings.append(Finding("WARN", "trace_schema_version missing (legacy run)."))
+    else:
+        # If any event has a version, all should, and it must be consistent and expected
+        if missing_version:
+            findings.append(Finding("ERROR", "trace_schema_version missing on one or more events (inconsistent versioning)."))
+        else:
+            if len(set(versions)) != 1:
+                findings.append(Finding("ERROR", f"Inconsistent trace_schema_version across events: {sorted(set(versions))}."))
+            elif versions[0] != EXPECTED_TRACE_SCHEMA_VERSION:
+                findings.append(Finding("ERROR", f"Unsupported trace_schema_version. Expected {EXPECTED_TRACE_SCHEMA_VERSION}, got {versions[0]}."))
+
 
     # Invariants (best-effort)
     started = events[0]

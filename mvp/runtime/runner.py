@@ -36,6 +36,7 @@ def run(spec: RunSpec, base_runs_dir: str = "runs") -> RunResult:
             run_id=run_id,
             ts=_utc_now_iso(),
             event=schema.RUN_STARTED,
+            trace_schema_version=schema.TRACE_SCHEMA_VERSION,
             data={
                 "model": spec.model,
                 "adapter": spec.adapter,
@@ -55,6 +56,7 @@ def run(spec: RunSpec, base_runs_dir: str = "runs") -> RunResult:
                 run_id=run_id,
                 ts=_utc_now_iso(),
                 event=schema.MODEL_CALLED,
+                trace_schema_version=schema.TRACE_SCHEMA_VERSION,
                 data={
                     "model": spec.model,
                     "adapter": spec.adapter,
@@ -84,6 +86,7 @@ def run(spec: RunSpec, base_runs_dir: str = "runs") -> RunResult:
                 run_id=run_id,
                 ts=_utc_now_iso(),
                 event=schema.RUN_COMPLETED,
+                trace_schema_version=schema.TRACE_SCHEMA_VERSION,
                 data={
                     "status": "ok",
                     "timing_ms": timing_ms,
@@ -98,6 +101,7 @@ def run(spec: RunSpec, base_runs_dir: str = "runs") -> RunResult:
                 "status": result.status,
                 "output_text": result.output_text,
                 "timing_ms": result.timing_ms,
+                "trace_schema_version": schema.TRACE_SCHEMA_VERSION,
                 "meta": result.meta,
             }
         )
@@ -114,12 +118,13 @@ def run(spec: RunSpec, base_runs_dir: str = "runs") -> RunResult:
                 run_id=run_id,
                 ts=_utc_now_iso(),
                 event=schema.RUN_FAILED,
+                trace_schema_version=schema.TRACE_SCHEMA_VERSION,
                 data={"status": "error", "timing_ms": timing_ms, "error": err},
             )
         )
 
         trace.write_result(
-            {"run_id": run_id, "status": "error", "error": err, "timing_ms": timing_ms}
+            {"run_id": run_id, "status": "error", "error": err, "timing_ms": timing_ms,"trace_schema_version": schema.TRACE_SCHEMA_VERSION,}
         )
 
         return RunResult(run_id=run_id, status="error", error=err, timing_ms=timing_ms)

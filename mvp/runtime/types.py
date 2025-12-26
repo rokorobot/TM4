@@ -39,4 +39,5 @@ class TraceEvent:
     run_id: str
     ts: str  # ISO8601 UTC
     event: str
+    trace_schema_version: int
     data: Dict[str, Any] = field(default_factory=dict)
