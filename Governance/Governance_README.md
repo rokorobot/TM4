@@ -37,15 +37,17 @@ Governance exists to preserve:
 ## What Lives in Governance
 
 ```
-Governance/
-├── README.md
-├── Value_Registry.md
-├── Governance_Framework.md
-├── Change_Request_Policy.md
-├── Review_Protocols.md
-├── Governance_Change_Log.md
-└── Incident_Reports/
-    └── README.md
+ Governance/
+ ├── README.md
+ ├── Value_Registry.md
+ ├── Governance_Framework.md
+ ├── Change_Request_Policy.md
+ ├── Review_Protocols.md
+ ├── Regression_Invalidation_Rules.md
+ ├── Governance_Change_Log.md
+ └── Incident_Reports/
+     └── README.md
+
 ```
 
 ---
@@ -92,6 +94,17 @@ Defines:
 - documentation standards
 
 This prevents rubber-stamp approvals.
+
+---
+
+### Regression_Invalidation_Rules.md
+Defines:
+- objective pass/fail criteria for baseline behavior
+- automatic invalidation conditions for L1 and L3 regressions
+- enforcement rules tied to accepted experiments
+
+This document acts as the system’s **architectural immune system**:
+it specifies when a run, claim, or baseline must be rejected without discretion.
 
 ---
 
