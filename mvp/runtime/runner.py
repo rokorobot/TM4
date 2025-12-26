@@ -9,6 +9,7 @@ from .types import RunResult, RunSpec, TraceEvent
 from .trace.jsonl_writer import JsonlTraceWriter
 from .trace import schema
 from .model_adapters.echo import EchoAdapter
+from .model_adapters.fixed_response import FixedResponseAdapter
 
 
 def _utc_now_iso() -> str:
@@ -19,8 +20,9 @@ def _get_adapter(name: str):
     # Minimal registry to keep L1 simple
     if name == "echo":
         return EchoAdapter()
+    if name == "fixed":
+        return FixedResponseAdapter()
     raise ValueError(f"Unknown adapter: {name}")
-
 
 def run(spec: RunSpec, base_runs_dir: str = "runs") -> RunResult:
     run_id = spec.run_id or derive_run_id(spec)

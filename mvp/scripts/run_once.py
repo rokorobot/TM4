@@ -11,11 +11,13 @@ def main() -> int:
     p.add_argument("--model", default="stub-model", help="Model name (string only for echo adapter).")
     p.add_argument("--prompt", default="Hello TM3", help="User prompt.")
     p.add_argument("--run-id", default=None, help="Optional explicit run id.")
+    p.add_argument("--adapter", default="echo", choices=["echo", "fixed"], help="Adapter to use.")
+
     args = p.parse_args()
 
     spec = RunSpec(
         model=args.model,
-        adapter="echo",
+        adapter=args.adapter,
         run_id=args.run_id,
         messages=[
             Message(role="system", content="L1 execution: stateless, no learning."),
