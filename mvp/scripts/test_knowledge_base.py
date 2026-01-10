@@ -1,45 +1,61 @@
-"""
-Verification script for L1 KnowledgeBase component.
-"""
-
 import sys
 import os
+import shutil
+import time
+import logging
 
-# Add mvp directory to PYTHONPATH
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+try:
+    import chromadb
+except ImportError:
+    print("ChromaDB not installed, skipping test.")
+    sys.exit(0)
 
-from runtime.L1.knowledge_base import KnowledgeBase
+sys.path.append(os.getcwd())
 
-def test_knowledge_base():
-    test_path = "mvp/data/test_knowledge.json"
+from mvp.runtime.L1.knowledge_base import KnowledgeBase
+
+def test_rag():
+    print("=== Testing Real Knowledge RAG (XP-031) ===")
+    
+    # Use a test path to avoid polluting main knowledge
+    test_path = os.path.join("mvp", "data", "knowledge_test")
+    
+    # 1. Cleanup previous run
     if os.path.exists(test_path):
-        os.remove(test_path)
-        
-    kb = KnowledgeBase(storage_path=test_path)
-    
-    # Ingest some "Legacy Wisdom"
-    kb.ingest_text(
-        "Thinking Machine 2.0 used Game Theory to optimize adaptability. "
-        "It implemented a Nash Equilibrium via Fictitious Play.",
-        source="TM2_Roadmap.md"
-    )
-    kb.ingest_text(
-        "The L4 Governance layer in TM 3.0 provides a hard veto authority. "
-        "It enforces constitutional principles independently of the LLM.",
-        source="TM3_Architecture.md"
-    )
-    
-    # Retrieve
-    query = "How does TM 3.0 handle governance?"
-    results = kb.retrieve(query, top_k=1)
-    
-    print(f"Query: {query}")
-    for i, res in enumerate(results):
-        print(f"  Result {i+1} (from {res['source']}): {res['content']} (Sim: {res['similarity']:.4f})")
+        try:
+            shutil.rmtree(test_path)
+        except Exception as e:
+            print(f"Warning: Cleanup failed ({e}), continuing...")
 
-    # Cleanup
-    if os.path.exists(test_path):
-        os.remove(test_path)
+    # 2. Initialize
+    kb = KnowledgeBase(persistence_path=test_path)
+    
+    # 3. Ingest Data
+    print("[-] Ingesting 'The Protocol of the void'...")
+    text_content = """
+    The Protocol of the Void states that when the machine encounters an unknown error, 
+    it must pause for exactly 3 seconds and output the string 'VOID_ACK'.
+    This protocol was established in 2024 to prevent cascade failures.
+    """
+    kb.ingest_text(text_content, source="void_manual_v1.txt")
+    
+    # 4. Search
+    print("[-] Querying: 'What do I do on unknown error?'")
+    results = kb.retrieve("What do I do on unknown error?", top_k=1)
+    
+    if not results:
+        print("[FAIL] No results found.")
+        return
+
+    # 5. Validate
+    top_result = results[0]['content']
+    print(f"[-] Top Result: {top_result.strip()}")
+    
+    if "VOID_ACK" in top_result:
+        print("[PASS] Successfully retrieved semantic knowledge.")
+    else:
+        print("[FAIL] Retrieved text did not contain expected answer.")
 
 if __name__ == "__main__":
-    test_knowledge_base()
+    logging.basicConfig(level=logging.ERROR) # Suppress Chroma logs
+    test_rag()

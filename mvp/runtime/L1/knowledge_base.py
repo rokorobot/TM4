@@ -3,69 +3,69 @@ L1 Knowledge Base Component: Ported from TM 2.0 Legacy Wisdom.
 Implements a simple file-backed RAG engine for knowledge-grounded reasoning.
 """
 
-import json
 import os
-import math
+import uuid
+import logging
 from typing import List, Dict, Any, Optional
-from .memory_store import stub_embed # Reuse the same stub embedding
+
+# Re-use existence check from memory_store logic
+try:
+    import chromadb
+    CHROMA_AVAILABLE = True
+except ImportError:
+    CHROMA_AVAILABLE = False
+    logging.warning("ChromaDB not installed. Knowledge Base will be disabled.")
 
 class KnowledgeBase:
-    def __init__(self, storage_path: str = "mvp/data/knowledge.json"):
-        self.storage_path = storage_path
-        self.documents: List[Dict[str, Any]] = []
-        self._load()
-
-    def _load(self):
-        if os.path.exists(self.storage_path):
-            with open(self.storage_path, "r") as f:
-                self.documents = json.load(f)
-        else:
-            os.makedirs(os.path.dirname(self.storage_path), exist_ok=True)
-            self.documents = []
-
-    def _save(self):
-        with open(self.storage_path, "w") as f:
-            json.dump(self.documents, f, indent=2)
+    def __init__(self, persistence_path: str = "mvp/data/knowledge"):
+        if not CHROMA_AVAILABLE:
+            raise ImportError("ChromaDB is required for KnowledgeBase.")
+            
+        os.makedirs(persistence_path, exist_ok=True)
+        
+        self.client = chromadb.PersistentClient(path=persistence_path)
+        # Separate collection for Document Knowledge
+        self.collection = self.client.get_or_create_collection(name="tm_procedural_knowledge")
+        print(f"[Knowledge] Initialized ChromaDB at {persistence_path}")
 
     def ingest_text(self, text: str, source: str, metadata: Optional[Dict[str, Any]] = None):
         """
-        Simple ingestion: chunks text and stores with embeddings.
+        Chunks text and stores with embeddings.
         """
-        # Simple chunking (800 chars, no overlap for MVP simplicity)
         chunk_size = 800
+        # Simple non-overlapping chunking
         chunks = [text[i:i+chunk_size] for i in range(0, len(text), chunk_size)]
         
         for i, chunk in enumerate(chunks):
-            doc = {
+            doc_id = str(uuid.uuid4())
+            meta = metadata.copy() if metadata else {}
+            meta.update({
                 "source": source,
-                "chunk_index": i,
-                "content": chunk,
-                "embedding": stub_embed(chunk),
-                "metadata": metadata or {}
-            }
-            self.documents.append(doc)
-        self._save()
+                "chunk_index": i
+            })
+            
+            self.collection.add(
+                documents=[chunk],
+                metadatas=[meta],
+                ids=[doc_id]
+            )
 
     def retrieve(self, query: str, top_k: int = 3) -> List[Dict[str, Any]]:
         """
-        Retrieves relevant chunks using cosine similarity.
+        Retrieves relevant chunks using semantic search.
         """
-        query_emb = stub_embed(query)
+        results = self.collection.query(
+            query_texts=[query],
+            n_results=top_k
+        )
         
-        scored_docs = []
-        for doc in self.documents:
-            similarity = self._cosine_similarity(query_emb, doc["embedding"])
-            scored_docs.append({**doc, "similarity": similarity})
-            
-        scored_docs.sort(key=lambda x: x["similarity"], reverse=True)
-        return scored_docs[:top_k]
-
-    def _cosine_similarity(self, v1: List[float], v2: List[float]) -> float:
-        if len(v1) != len(v2):
-            return 0.0
-        dot_product = sum(a * b for a, b in zip(v1, v2))
-        magnitude1 = math.sqrt(sum(a * a for a in v1))
-        magnitude2 = math.sqrt(sum(a * a for a in v2))
-        if magnitude1 == 0 or magnitude2 == 0:
-            return 0.0
-        return dot_product / (magnitude1 * magnitude2)
+        formatted_results = []
+        if results['documents']:
+            for i in range(len(results['documents'][0])):
+                formatted_results.append({
+                    "content": results['documents'][0][i],
+                    "metadata": results['metadatas'][0][i] if results['metadatas'] else {},
+                    "distance": results['distances'][0][i] if results['distances'] else 0.0
+                })
+        
+        return formatted_results
