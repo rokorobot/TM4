@@ -14,6 +14,7 @@ from .model_adapters.openai_adapter import OpenAIAdapter
 from .model_adapters.gemini_adapter import GeminiAdapter
 from .model_adapters.deepseek_adapter import DeepSeekAdapter
 from .model_adapters.ollama_adapter import OllamaAdapter
+from .L1.request_cache import RequestCache
 
 
 from .model_adapters.mock_adapter import MockAdapter
@@ -80,11 +81,20 @@ def run(spec: RunSpec, base_runs_dir: str = "runs") -> RunResult:
             )
         )
 
-        output = adapter.generate(
-            model=spec.model,
-            messages=spec.messages,
-            timeout_s=spec.timeout_s,
-        )
+        # Cache Check
+        cache = RequestCache()
+        cached_response = cache.get(spec.model, [m.__dict__ if hasattr(m, '__dict__') else m for m in spec.messages])
+        
+        if cached_response:
+             output = cached_response
+             print(f"[Runner] Cache Hit for {spec.model}")
+        else:
+             output = adapter.generate(
+                model=spec.model,
+                messages=spec.messages,
+                timeout_s=spec.timeout_s,
+             )
+             cache.set(spec.model, [m.__dict__ if hasattr(m, '__dict__') else m for m in spec.messages], output)
 
         timing_ms = int((time.perf_counter() - t0) * 1000)
 

@@ -1,0 +1,6 @@
+{"run_id": "run_1a67c7925dba1a4f", "ts": "2026-01-10T20:07:10.933957+00:00", "event": "run_started", "trace_schema_version": 1, "data": {"model": "qwen2.5:latest", "adapter": "mock", "timeout_s": 240.0, "tags": {}, "messages_count": 1}}
+{"run_id": "run_1a67c7925dba1a4f", "ts": "2026-01-10T20:07:10.934576+00:00", "event": "model_called", "trace_schema_version": 1, "data": {"model": "qwen2.5:latest", "adapter": "mock"}}
+{"run_id": "run_1a67c7925dba1a4f", "ts": "2026-01-10T20:07:10.956903+00:00", "event": "run_completed", "trace_schema_version": 1, "data": {"status": "ok", "timing_ms": 22, "output_len": 25}}
+{"run_id": "run_1a67c7925dba1a4f", "ts": "2026-01-10T20:07:10.957884+00:00", "event": "run_started", "trace_schema_version": 1, "data": {"model": "qwen2.5:latest", "adapter": "mock", "timeout_s": 240.0, "tags": {}, "messages_count": 1}}
+{"run_id": "run_1a67c7925dba1a4f", "ts": "2026-01-10T20:07:10.958228+00:00", "event": "model_called", "trace_schema_version": 1, "data": {"model": "qwen2.5:latest", "adapter": "mock"}}
+{"run_id": "run_1a67c7925dba1a4f", "ts": "2026-01-10T20:07:10.960410+00:00", "event": "run_completed", "trace_schema_version": 1, "data": {"status": "ok", "timing_ms": 2, "output_len": 25}}
