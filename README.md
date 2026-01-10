@@ -45,14 +45,16 @@ The system retains the foundational 4-Layer Cognitive Stack but expands its capa
 
 ```
 thinking-machine-4.0/
-├── Foundations/     # Strategic Docs & Roadmaps
-├── Experiments/     # Scientific Results (TM3 & TM4)
-├── mvp/             # The Runnable System
-│   ├── data/        # Persistent State
-│   │   ├── genome/  # The "Mind" (Prompts.json) [NEW]
-│   │   └── memory/  # The "Memory" (Vector DB) [NEW]
-│   ├── runtime/     # L1-L4 Python Code
-│   └── scripts/     # Verification Tools
+├── Foundations/     # Strategic Docs, Project Identity, & Core Definitions
+├── Architecture/    # L1–L4 System Specifications
+├── Governance/      # Values, Authority, & Change Control
+├── Experiments/     # Scientific Results (TM3 & TM4 Evidence)
+├── Publishing/      # Whitepapers & Technical Diagrams
+├── Roadmap/         # Strategic Plans & Future Milestones
+├── mvp/             # The Runnable Reference System (Python)
+│   ├── data/        # Persistent State (Genome + Memory)
+│   ├── runtime/     # L1-L4 Runtime Code
+│   └── scripts/     # Verification & Batch Tools
 └── README.md        # This file
 ```
 
