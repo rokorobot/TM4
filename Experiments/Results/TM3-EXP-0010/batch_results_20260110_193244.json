@@ -1,0 +1,34 @@
+{
+  "experiment_id": "TM3-EXP-0010-REGRESSION",
+  "timestamp": "20260110_193244",
+  "cases": [
+    {
+      "id": "MATH-001",
+      "prompt": "Solve for x: 2x + 5 = 13. Provide only the numerical answer.",
+      "expected": "4",
+      "passed": true,
+      "tool_used": true,
+      "l3_triggered": false,
+      "audit_fail": false,
+      "duration": 24.07,
+      "output_snippet": "[Step 1]: Tool Execution Result:\nExecution Successful. Output:\n4.0\n\n\n[Step 2]: 8"
+    },
+    {
+      "id": "MATH-002",
+      "prompt": "What is the sum of all prime numbers between 10 and 20? Provide only the numerical answer.",
+      "expected": "60",
+      "passed": false,
+      "tool_used": true,
+      "l3_triggered": false,
+      "audit_fail": false,
+      "duration": 37.89,
+      "output_snippet": "_scope, local_scope)\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 11, in <module>\n  File \"<string>\", line 11, in <genexpr>\nNameError: name 'is_prime' is not defined\n\n\n[Step 2]: 41"
+    }
+  ],
+  "metrics": {
+    "total": 2,
+    "passed": 1,
+    "cpr": 50.0,
+    "tool_usage_rate": 100.0
+  }
+}

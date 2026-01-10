@@ -1,0 +1,11 @@
+{
+  "run_id": "run_537a07583cc7a866",
+  "status": "ok",
+  "output_text": "Sky so crisp.",
+  "timing_ms": 4024,
+  "trace_schema_version": 1,
+  "meta": {
+    "adapter": "ollama",
+    "model": "qwen2.5"
+  }
+}

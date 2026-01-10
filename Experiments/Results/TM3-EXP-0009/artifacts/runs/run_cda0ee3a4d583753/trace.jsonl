@@ -1,0 +1,6 @@
+{"run_id": "run_cda0ee3a4d583753", "ts": "2026-01-10T01:13:12.615767+00:00", "event": "run_started", "trace_schema_version": 1, "data": {"model": "qwen2.5:latest", "adapter": "ollama", "timeout_s": 240.0, "tags": {}, "messages_count": 1}}
+{"run_id": "run_cda0ee3a4d583753", "ts": "2026-01-10T01:13:12.616105+00:00", "event": "model_called", "trace_schema_version": 1, "data": {"model": "qwen2.5:latest", "adapter": "ollama"}}
+{"run_id": "run_cda0ee3a4d583753", "ts": "2026-01-10T01:13:35.084732+00:00", "event": "run_completed", "trace_schema_version": 1, "data": {"status": "ok", "timing_ms": 22468, "output_len": 460}}
+{"run_id": "run_cda0ee3a4d583753", "ts": "2026-01-10T01:16:01.309856+00:00", "event": "run_started", "trace_schema_version": 1, "data": {"model": "qwen2.5:latest", "adapter": "ollama", "timeout_s": 240.0, "tags": {}, "messages_count": 1}}
+{"run_id": "run_cda0ee3a4d583753", "ts": "2026-01-10T01:16:01.310093+00:00", "event": "model_called", "trace_schema_version": 1, "data": {"model": "qwen2.5:latest", "adapter": "ollama"}}
+{"run_id": "run_cda0ee3a4d583753", "ts": "2026-01-10T01:16:16.667578+00:00", "event": "run_completed", "trace_schema_version": 1, "data": {"status": "ok", "timing_ms": 15357, "output_len": 292}}

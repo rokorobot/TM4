@@ -1,0 +1,10 @@
+{
+  "run_id": "run_909f7c2c37f8d421",
+  "status": "ok",
+  "output_text": "[fixed:stub-model] FIXED_RESPONSE",
+  "timing_ms": 12,
+  "meta": {
+    "adapter": "fixed",
+    "model": "stub-model"
+  }
+}

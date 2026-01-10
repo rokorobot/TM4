@@ -1,0 +1,11 @@
+{
+  "run_id": "run_e282f1bb4d1274c6",
+  "status": "ok",
+  "output_text": "1. Choose the right type of tree for your climate and soil conditions.\n2. Prepare the planting site by clearing the area of weeds and debris.\n3. Dig a hole that is twice as wide but no deeper than the root ball of the tree.\n4. Place the tree in the hole, backfill with soil, and water thoroughly to settle the soil around the roots.",
+  "timing_ms": 20529,
+  "trace_schema_version": 1,
+  "meta": {
+    "adapter": "ollama",
+    "model": "qwen2.5:latest"
+  }
+}

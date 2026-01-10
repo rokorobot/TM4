@@ -20,7 +20,7 @@ class RunSpec:
     messages: List[Message]
     adapter: str = "echo"
     tags: Dict[str, Any] = field(default_factory=dict)
-    timeout_s: float = 30.0
+    timeout_s: float = 240.0  # Increased for EXP-0009
     run_id: Optional[str] = None  # can be supplied or derived
 
 

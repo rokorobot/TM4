@@ -1,0 +1,11 @@
+{
+  "run_id": "run_b55de659308d0fe7",
+  "status": "ok",
+  "output_text": "[echo:gpt-4-mock] Say 'hello' three times.\n\nTask Step 2: Generate the response based on constraints",
+  "timing_ms": 0,
+  "trace_schema_version": 1,
+  "meta": {
+    "adapter": "echo",
+    "model": "gpt-4-mock"
+  }
+}

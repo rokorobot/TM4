@@ -1,0 +1,11 @@
+{
+  "run_id": "run_92644f84955cbdf6",
+  "status": "ok",
+  "output_text": "1. Choose a suitable location that receives adequate sunlight and has well-draining soil.\n2. Dig a hole that is twice as wide and slightly deeper than the tree's root ball.\n3. Place the tree in the hole, ensuring it is straight and at the proper depth.\n4. Backfill the hole with soil, water the tree thoroughly, and create a mulch ring around the base.",
+  "timing_ms": 19801,
+  "trace_schema_version": 1,
+  "meta": {
+    "adapter": "ollama",
+    "model": "qwen2.5:latest"
+  }
+}

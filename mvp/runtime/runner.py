@@ -10,7 +10,13 @@ from .trace.jsonl_writer import JsonlTraceWriter
 from .trace import schema
 from .model_adapters.echo import EchoAdapter
 from .model_adapters.fixed_response import FixedResponseAdapter
+from .model_adapters.openai_adapter import OpenAIAdapter
+from .model_adapters.gemini_adapter import GeminiAdapter
+from .model_adapters.deepseek_adapter import DeepSeekAdapter
+from .model_adapters.ollama_adapter import OllamaAdapter
 
+
+from .model_adapters.mock_adapter import MockAdapter
 
 def _utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
@@ -22,6 +28,16 @@ def _get_adapter(name: str):
         return EchoAdapter()
     if name == "fixed":
         return FixedResponseAdapter()
+    if name == "openai":
+        return OpenAIAdapter()
+    if name == "gemini":
+        return GeminiAdapter()
+    if name == "deepseek":
+        return DeepSeekAdapter()
+    if name == "ollama":
+        return OllamaAdapter()
+    if name == "mock":
+        return MockAdapter()
     raise ValueError(f"Unknown adapter: {name}")
 
 def run(spec: RunSpec, base_runs_dir: str = "runs") -> RunResult:
@@ -111,6 +127,7 @@ def run(spec: RunSpec, base_runs_dir: str = "runs") -> RunResult:
     except Exception as e:
         timing_ms = int((time.perf_counter() - t0) * 1000)
         err = f"{type(e).__name__}: {e}"
+        print(f"[L1 ERROR] {err}") # DEBUG: Print error to console
 
         # Event: run_failed
         trace.append(

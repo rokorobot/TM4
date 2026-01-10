@@ -1,0 +1,6 @@
+{"run_id": "run_1c60f4d74997649f", "ts": "2026-01-03T20:33:08.035498+00:00", "event": "run_started", "trace_schema_version": 1, "data": {"model": "gpt-4-mock", "adapter": "echo", "timeout_s": 30.0, "tags": {}, "messages_count": 1}}
+{"run_id": "run_1c60f4d74997649f", "ts": "2026-01-03T20:33:08.035772+00:00", "event": "model_called", "trace_schema_version": 1, "data": {"model": "gpt-4-mock", "adapter": "echo"}}
+{"run_id": "run_1c60f4d74997649f", "ts": "2026-01-03T20:33:08.035979+00:00", "event": "run_completed", "trace_schema_version": 1, "data": {"status": "ok", "timing_ms": 0, "output_len": 81}}
+{"run_id": "run_1c60f4d74997649f", "ts": "2026-01-03T20:44:48.205453+00:00", "event": "run_started", "trace_schema_version": 1, "data": {"model": "gpt-4-mock", "adapter": "echo", "timeout_s": 30.0, "tags": {}, "messages_count": 1}}
+{"run_id": "run_1c60f4d74997649f", "ts": "2026-01-03T20:44:48.205723+00:00", "event": "model_called", "trace_schema_version": 1, "data": {"model": "gpt-4-mock", "adapter": "echo"}}
+{"run_id": "run_1c60f4d74997649f", "ts": "2026-01-03T20:44:48.205946+00:00", "event": "run_completed", "trace_schema_version": 1, "data": {"status": "ok", "timing_ms": 0, "output_len": 81}}

@@ -1,0 +1,11 @@
+{
+  "run_id": "run_b28cb8c36b4608be",
+  "status": "ok",
+  "output_text": "[echo:gpt-4-mock] Reason step-by-step why the sky is blue.\n\nTask Step 1: Analyze the user request",
+  "timing_ms": 0,
+  "trace_schema_version": 1,
+  "meta": {
+    "adapter": "echo",
+    "model": "gpt-4-mock"
+  }
+}

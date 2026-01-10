@@ -1,0 +1,11 @@
+{
+  "run_id": "run_1a31b693e269ad9a",
+  "status": "ok",
+  "output_text": "[Step 1]: Choose a suitable location with enough space and sunlight.\n[Step 2]: Select a healthy young tree suitable for the climate and soil type.\n[Step 3]: Dig a hole twice as wide and the same depth as the tree's root ball.\n[Step 4]: Carefully place the tree in the hole and backfill with soil, watering thoroughly afterward.",
+  "timing_ms": 42632,
+  "trace_schema_version": 1,
+  "meta": {
+    "adapter": "ollama",
+    "model": "qwen2.5:latest"
+  }
+}

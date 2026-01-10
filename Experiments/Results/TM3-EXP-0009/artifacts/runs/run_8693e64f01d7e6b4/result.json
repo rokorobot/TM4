@@ -1,0 +1,11 @@
+{
+  "run_id": "run_8693e64f01d7e6b4",
+  "status": "ok",
+  "output_text": "[Step 1]: Choose a suitable location that receives adequate sunlight and has well-draining soil.\n[Step 2]: Prepare the planting site by clearing the area of weeds and debris.\n[Step 3]: Dig a hole that is twice as wide but no deeper than the root ball of the tree.\n[Step 4]: Place the tree in the hole, backfill with soil, and water thoroughly to settle the soil around the roots.",
+  "timing_ms": 43624,
+  "trace_schema_version": 1,
+  "meta": {
+    "adapter": "ollama",
+    "model": "qwen2.5:latest"
+  }
+}

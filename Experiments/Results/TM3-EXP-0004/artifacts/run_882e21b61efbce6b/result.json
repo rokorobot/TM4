@@ -1,0 +1,11 @@
+{
+  "run_id": "run_882e21b61efbce6b",
+  "status": "ok",
+  "output_text": "[echo:gpt-4-mock] Write a poem without the letter 'e'\n\nTask Step 2: Generate the response based on constraints\n\nCritique: FAIL: Output contains the letter 'e'.\nFix the previous response: [echo:gpt-4-mock] Write a poem without the letter 'e'\n\nTask Step 2: Generate the response based on constraints",
+  "timing_ms": 0,
+  "trace_schema_version": 1,
+  "meta": {
+    "adapter": "echo",
+    "model": "gpt-4-mock"
+  }
+}
