@@ -52,6 +52,13 @@ Phase 1 focused on decoupling the machine's "Mind" (Prompts) and "Memory" (Conte
     *   **Cases:** `MATH-001` (Algebra), `MATH-002` (Primes).
     *   **Result:** `MATH-001` PASS. `MATH-002` FAIL (Known issue, unrelated to Genome).
     *   **Verdict:** Orchestrator logic remains stable after refactoring.
+3.  **Functional Testing (Hot Reload):** `mvp/scripts/run_l2.py`
+    *   **Test:** Manually injected "Pirate Mode" prompt into `genome.json` at runtime.
+    *   **Result:** ✅ Output immediately changed style ("Arr matey!"), confirming dynamic Genome loading without restart.
+4.  **Deep Memory Testing:** `mvp/scripts/test_memory_system.py`
+    *   **Test:** Added diverse memories (Python coding, Animals).
+    *   **Semantic Search:** ✅ Correctly retrieved "Coding" memories for related queries (Distance < 1.45).
+    *   **Persistence:** ✅ Memories survived process restart (reloaded from disk).
 
 ## Next Steps (Phase 2)
 With the Genome and Memory ready, we proceed to **Autonomy**:
