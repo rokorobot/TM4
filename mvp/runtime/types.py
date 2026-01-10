@@ -10,7 +10,7 @@ class Message:
     content: str
 
 
-@dataclass(frozen=True)
+@dataclass
 class RunSpec:
     """
     L1 RunSpec: fully explicit inputs.
@@ -22,6 +22,7 @@ class RunSpec:
     tags: Dict[str, Any] = field(default_factory=dict)
     timeout_s: float = 240.0  # Increased for EXP-0009
     run_id: Optional[str] = None  # can be supplied or derived
+    fallback_adapter: Optional[str] = None  # XP-040: Dynamic Failover
 
 
 @dataclass(frozen=True)

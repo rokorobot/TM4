@@ -157,5 +157,13 @@ def run(spec: RunSpec, base_runs_dir: str = "runs") -> RunResult:
         trace.write_result(
             {"run_id": run_id, "status": "error", "error": err, "timing_ms": timing_ms,"trace_schema_version": schema.TRACE_SCHEMA_VERSION,}
         )
+        
+        # XP-040: Dynamic Failover
+        if spec.fallback_adapter:
+            print(f"[Runner] Adapter '{spec.adapter}' failed. Failing over to '{spec.fallback_adapter}'...")
+            import dataclasses
+            new_spec = dataclasses.replace(spec, adapter=spec.fallback_adapter, fallback_adapter=None)
+            # We return the result of the fallback run directly
+            return run(new_spec, base_runs_dir)
 
         return RunResult(run_id=run_id, status="error", error=err, timing_ms=timing_ms)

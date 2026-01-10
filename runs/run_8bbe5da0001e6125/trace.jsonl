@@ -1,0 +1,6 @@
+{"run_id": "run_8bbe5da0001e6125", "ts": "2026-01-10T20:55:10.505589+00:00", "event": "run_started", "trace_schema_version": 1, "data": {"model": "test-model", "adapter": "mock", "timeout_s": 240.0, "tags": {}, "messages_count": 1}}
+{"run_id": "run_8bbe5da0001e6125", "ts": "2026-01-10T20:55:10.505954+00:00", "event": "model_called", "trace_schema_version": 1, "data": {"model": "test-model", "adapter": "mock"}}
+{"run_id": "run_8bbe5da0001e6125", "ts": "2026-01-10T20:55:10.506212+00:00", "event": "run_failed", "trace_schema_version": 1, "data": {"status": "error", "timing_ms": 0, "error": "FrozenInstanceError: cannot assign to field 'messages'"}}
+{"run_id": "run_8bbe5da0001e6125", "ts": "2026-01-10T21:02:07.245869+00:00", "event": "run_started", "trace_schema_version": 1, "data": {"model": "test-model", "adapter": "mock", "timeout_s": 240.0, "tags": {}, "messages_count": 1}}
+{"run_id": "run_8bbe5da0001e6125", "ts": "2026-01-10T21:02:07.246117+00:00", "event": "model_called", "trace_schema_version": 1, "data": {"model": "test-model", "adapter": "mock"}}
+{"run_id": "run_8bbe5da0001e6125", "ts": "2026-01-10T21:02:12.166881+00:00", "event": "run_completed", "trace_schema_version": 1, "data": {"status": "ok", "timing_ms": 4920, "output_len": 25}}
