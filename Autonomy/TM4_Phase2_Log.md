@@ -24,3 +24,20 @@
 2.  **Sandbox Isolation:** `mvp/scripts/test_sandbox.py`
     *   ✅ **Mock Execution:** Tournament ran successfully with `adapter="mock"`.
     *   ✅ **Safety:** No external API calls were made during the test.
+
+## XP-022: Recursive Strategy (L2 Self-Evolution)
+**Date:** 2026-01-10
+**Goal:** Allow L2 to propose changes to the Genome (prompts) using standard Git mechanics, while enforcing an Immutable Constitution.
+
+### Implementation Details
+*   **Constitution:** `mvp/data/genome/policies.json`
+    *   Defines core values and immutable rules (e.g., "Do not bypass L4").
+*   **Proposal Tool:** `mvp/runtime/L2/proposal_tool.py`
+    *   Generates `git diff` for `prompts.json` updates.
+    *   **Logic:** Explicitly rejects any attempts to target `policies.json`.
+
+### Verification Results
+1.  **Safety Test:** `mvp/scripts/test_recursive_strategy.py`
+    *   ✅ **Constitution Guard:** Attempt to edit `policies.json` was REJECTED ("VIOLATION").
+    *   ✅ **Mutation Success:** Attempt to edit `prompts.json` resulted in valid diff generation.
+
