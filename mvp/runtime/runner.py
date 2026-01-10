@@ -12,6 +12,7 @@ from .model_adapters.echo import EchoAdapter
 from .model_adapters.fixed_response import FixedResponseAdapter
 from .model_adapters.openai_adapter import OpenAIAdapter
 from .model_adapters.gemini_adapter import GeminiAdapter
+from .L1.context_optimizer import ContextOptimizer
 from .model_adapters.deepseek_adapter import DeepSeekAdapter
 from .model_adapters.ollama_adapter import OllamaAdapter
 from .L1.request_cache import RequestCache
@@ -80,6 +81,9 @@ def run(spec: RunSpec, base_runs_dir: str = "runs") -> RunResult:
                 },
             )
         )
+
+        # Context Optimization (Pruning)
+        spec.messages = ContextOptimizer.prune_messages(spec.messages)
 
         # Cache Check
         cache = RequestCache()

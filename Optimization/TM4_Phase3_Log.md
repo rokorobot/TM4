@@ -34,3 +34,20 @@
 *   **Result:** ✅ **PASS**.
     *   Run 1 (Miss): ~24.55ms
     *   Run 2 (Hit): ~3.25ms (**~7.5x Speedup**)
+
+## Context Window Optimization
+**Date:** 2026-01-10
+**Goal:** Prevent API errors by pruning message history.
+
+### Implementation Details
+*   **Optimizer:** `mvp/runtime/L1/context_optimizer.py`
+    *   Limit: 32,000 chars (~8k tokens).
+    *   Strategy: **FIFO**. Preserves System Prompt + Latest User Messages. Trims middle.
+
+### Verification Results
+*   **Test Script:** `mvp/scripts/test_context.py`
+*   **Result:** ✅ **PASS**.
+    *   Input: 40k chars (System + 20k + 20k + Latest)
+    *   Output: 20k chars (System + 20k + Latest)
+    *   Correctly identified and removed the oldest bulk message.
+
