@@ -21,3 +21,23 @@
     *   ✅ **Files:** Wrote and read `test_agent.txt`.
 2.  **Failover Test:** `mvp/scripts/test_failover.py`
     *   ✅ **Recovered:** `broken_adapter` -> Error -> Failover -> `mock` -> OK.
+
+## XP-041: The Evolution Loop
+**Date:** 2026-01-10
+**Goal:** Automate the cycle of Ideation -> Proposal -> Tournament -> Adoption.
+
+### Implementation Details
+*   **Orchestrator:** `mvp/scripts/run_autonomy_loop.py`
+    *   **Phase 1 (Ideation):** Asks L2 to improve prompt (Synthesis: "ALWAYS VERIFY VARIABLES").
+    *   **Phase 2 (Proposal):** L2 Tool creates a Git patch (`Extension: ProposalTool`).
+    *   **Phase 3 (Tournament):** Spawns concurrent L2 agents (Base vs Mutant) to solve a benchmark task.
+    *   **Phase 4 (Adoption):** If Mutant wins (Score B > Score A), Git Commit the change. Else, discard.
+
+### Verification Results
+*   **Test Run:** `Cycle 1`
+*   **Result:** ✅ **Loop Completed**.
+    *   Mutant was generated.
+    *   Tournament ran (Result: Tie -10 vs -10).
+    *   System correctly chose **Stasis** (Revert) due to lack of improvement.
+    *   No crash.
+
