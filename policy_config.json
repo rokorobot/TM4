@@ -1,31 +1,31 @@
 {
-    "l2": {
-        "decomposition": {
-            "max_fanout": 5,
-            "heuristic_enabled": true
-        },
-        "recursion": {
-            "max_depth": 3,
-            "max_nodes": 10,
-            "no_progress_limit": 3
-        },
-        "critique": {
-            "min_score": 0.8,
-            "max_revisions": 3
-        }
+  "l2": {
+    "decomposition": {
+      "max_fanout": 4,
+      "heuristic_enabled": true
     },
-    "l4": {
-        "governance": {
-            "max_cost_per_run": 1.0,
-            "max_tokens_per_run": 10000,
-            "require_approval_for_tools": [
-                "delete_file",
-                "system_shell"
-            ]
-        },
-        "autonomy": {
-            "default_level": "A0",
-            "allow_self_optimization": false
-        }
+    "recursion": {
+      "max_depth": 3,
+      "max_nodes": 10,
+      "no_progress_limit": 3
+    },
+    "critique": {
+      "min_score": 0.8,
+      "max_revisions": 3
     }
+  },
+  "l4": {
+    "governance": {
+      "max_cost_per_run": 1.0,
+      "max_tokens_per_run": 10000,
+      "require_approval_for_tools": [
+        "delete_file",
+        "system_shell"
+      ]
+    },
+    "autonomy": {
+      "default_level": "A0",
+      "allow_self_optimization": false
+    }
+  }
 }

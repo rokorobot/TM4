@@ -93,6 +93,21 @@ class ToolExecutor:
                 return "No relevant knowledge found."
                 
             return "\n".join([f"- {r['content']} (Source: {r['metadata'].get('source', 'Unknown')})" for r in results])
+
+        elif tool_name == "ingest_knowledge":
+            if not self.knowledge_base:
+                return "Error: Knowledge Base is disabled."
+                
+            filename = args.get("filename")
+            if not filename:
+                return "Error: Missing filename."
+                
+            # Resolve path relative to workspace
+            path = os.path.join(self.workspace_dir, filename)
+            if not os.path.exists(path):
+                return f"Error: File not found in workspace: {filename}"
+                
+            return self.knowledge_base.ingest_file(path)
             
         else:
             return f"Error: Unknown tool '{tool_name}'"

@@ -27,6 +27,22 @@ class KnowledgeBase:
         # Separate collection for Document Knowledge
         self.collection = self.client.get_or_create_collection(name="tm_procedural_knowledge")
         print(f"[Knowledge] Initialized ChromaDB at {persistence_path}")
+        
+        # Initialize Document Loader
+        from mvp.runtime.L1.document_loader import DocumentLoader
+        self.loader = DocumentLoader()
+
+    def ingest_file(self, file_path: str, metadata: Optional[Dict[str, Any]] = None):
+        """
+        Ingests a file (PDF, DOCX, HTML, TXT) into the knowledge base.
+        """
+        try:
+            text = self.loader.load_file(file_path)
+            source = os.path.basename(file_path)
+            self.ingest_text(text, source=source, metadata=metadata)
+            return f"Successfully ingested {source} ({len(text)} chars)"
+        except Exception as e:
+            return f"Failed to ingest {file_path}: {str(e)}"
 
     def ingest_text(self, text: str, source: str, metadata: Optional[Dict[str, Any]] = None):
         """
