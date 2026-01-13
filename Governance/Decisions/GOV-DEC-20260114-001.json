@@ -1,0 +1,12 @@
+{
+    "decision_id": "GOV-DEC-20260114-001",
+    "status": "approved",
+    "experiment_id": "TM4-EXP-RLM-OPT-001",
+    "approved_at": "2026-01-14T00:00:00",
+    "approver": "L4_Governance_Board",
+    "scope": {
+        "description": "Initial test of RLM self-optimization for decomposition parameters.",
+        "risk_level": "low"
+    },
+    "signature": "mock_decision_signature"
+}

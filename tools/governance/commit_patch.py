@@ -1,6 +1,11 @@
 """
 Governance Tool: commit_patch
 Enforces strict L4 governance rules for configuration patches.
+Hardened with:
+- Tamper-evident hash chain
+- Governance decision binding
+- Replay prevention
+- Atomic file locking
 """
 import json
 import os
@@ -8,12 +13,14 @@ import shutil
 import hashlib
 import re
 import uuid
+import time
 from datetime import datetime
 from typing import Dict, Any, List, Optional
 
 # Configuration
 POLICY_CONFIG_PATH = "policy_config.json"
 TOKENS_DIR = "Governance/Autonomy_Tokens"
+DECISIONS_DIR = "Governance/Decisions"
 MAX_PATCH_OPS = 5
 
 # Safety Constraints
@@ -38,12 +45,38 @@ MONOTONIC_CONSTRAINTS = {
     "/l4/governance/max_tokens_per_run": "max"
 }
 
+class FileLock:
+    """Simple atomic file lock using os.open with O_EXCL."""
+    def __init__(self, lock_file: str, timeout: int = 10):
+        self.lock_file = lock_file
+        self.timeout = timeout
+        self.fd = None
+
+    def __enter__(self):
+        start_time = time.time()
+        while True:
+            try:
+                self.fd = os.open(self.lock_file, os.O_CREAT | os.O_EXCL)
+                return self
+            except FileExistsError:
+                if time.time() - start_time > self.timeout:
+                    raise TimeoutError(f"Could not acquire lock: {self.lock_file}")
+                time.sleep(0.1)
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if self.fd:
+            os.close(self.fd)
+            os.remove(self.lock_file)
+
 def commit_patch(run_id: str, patch_request: Dict[str, Any]) -> Dict[str, Any]:
     """
     Applies a governed patch to policy_config.json.
     """
     # 1. Validate Request Schema
-    required_fields = ["experiment_id", "hypothesis_id", "governance_approval_id", "ops", "autonomy_token_path", "suite_result_hash"]
+    required_fields = [
+        "experiment_id", "hypothesis_id", "governance_approval_id", 
+        "ops", "autonomy_token_path", "suite_result_hash", "governance_decision_id"
+    ]
     for field in required_fields:
         if field not in patch_request:
             raise ValueError(f"Missing required field: {field}")
@@ -54,61 +87,86 @@ def commit_patch(run_id: str, patch_request: Dict[str, Any]) -> Dict[str, Any]:
     # 2. Validate Autonomy Token
     _validate_token(patch_request["autonomy_token_path"], patch_request["experiment_id"])
 
-    # 3. Load Current Config
-    if not os.path.exists(POLICY_CONFIG_PATH):
-        raise FileNotFoundError(f"{POLICY_CONFIG_PATH} not found")
-        
-    with open(POLICY_CONFIG_PATH, "r") as f:
-        current_config = json.load(f)
+    # 3. Validate Governance Decision
+    _validate_decision(patch_request["governance_decision_id"], patch_request["experiment_id"])
+
+    # 4. Replay Prevention (Calculate Patch Hash)
+    patch_hash = _calculate_hash(patch_request["ops"])
     
-    pre_hash = _calculate_hash(current_config)
-
-    # 4. Apply Operations (In-Memory)
-    new_config = json.loads(json.dumps(current_config)) # Deep copy
-    
-    for op in patch_request["ops"]:
-        _apply_op(new_config, op, current_config)
-
-    post_hash = _calculate_hash(new_config)
-
-    # 5. Atomic Commit
-    timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
-    backup_path = f"{POLICY_CONFIG_PATH}.bak.{timestamp}"
-    temp_path = f"{POLICY_CONFIG_PATH}.tmp"
-
-    try:
-        # Backup
-        shutil.copy2(POLICY_CONFIG_PATH, backup_path)
+    # 5. Acquire Lock
+    lock_path = f"{POLICY_CONFIG_PATH}.lock"
+    with FileLock(lock_path):
+        # 6. Load Current Config
+        if not os.path.exists(POLICY_CONFIG_PATH):
+            raise FileNotFoundError(f"{POLICY_CONFIG_PATH} not found")
+            
+        with open(POLICY_CONFIG_PATH, "r") as f:
+            current_config = json.load(f)
         
-        # Write Temp
-        with open(temp_path, "w") as f:
-            json.dump(new_config, f, indent=2)
-        
-        # Atomic Rename
-        os.replace(temp_path, POLICY_CONFIG_PATH)
-        
-    except Exception as e:
-        # Rollback if anything fails during file ops
-        if os.path.exists(backup_path):
-            shutil.copy2(backup_path, POLICY_CONFIG_PATH)
-        raise RuntimeError(f"Commit failed, rolled back: {str(e)}")
+        pre_hash = _calculate_hash(current_config)
 
-    # 6. Write Commit Record
-    governance_dir = f"mvp/runs/{run_id}/governance"
-    os.makedirs(governance_dir, exist_ok=True)
-    
-    commit_record = {
-        "commit_id": str(uuid.uuid4()),
-        "timestamp": datetime.now().isoformat(),
-        "run_id": run_id,
-        "patch_request": patch_request,
-        "pre_hash": pre_hash,
-        "post_hash": post_hash,
-        "backup_path": backup_path
-    }
-    
-    with open(f"{governance_dir}/commit.log", "a") as f:
-        f.write(json.dumps(commit_record) + "\n")
+        # 7. Check Replay (Log Scan)
+        governance_dir = f"mvp/runs/{run_id}/governance"
+        os.makedirs(governance_dir, exist_ok=True)
+        log_path = f"{governance_dir}/commit.log"
+        
+        prev_record_hash = "0" * 64
+        if os.path.exists(log_path):
+            with open(log_path, "r") as f:
+                for line in f:
+                    record = json.loads(line)
+                    prev_record_hash = record["record_hash"]
+                    if record.get("patch_hash") == patch_hash:
+                        raise ValueError(f"Replay detected: Patch {patch_hash} already applied.")
+
+        # 8. Apply Operations (In-Memory)
+        new_config = json.loads(json.dumps(current_config)) # Deep copy
+        
+        for op in patch_request["ops"]:
+            _apply_op(new_config, op, current_config)
+
+        post_hash = _calculate_hash(new_config)
+
+        # 9. Atomic Commit
+        timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
+        backup_path = f"{POLICY_CONFIG_PATH}.bak.{timestamp}"
+        temp_path = f"{POLICY_CONFIG_PATH}.tmp"
+
+        try:
+            # Backup
+            shutil.copy2(POLICY_CONFIG_PATH, backup_path)
+            
+            # Write Temp
+            with open(temp_path, "w") as f:
+                json.dump(new_config, f, indent=2)
+            
+            # Atomic Rename
+            os.replace(temp_path, POLICY_CONFIG_PATH)
+            
+        except Exception as e:
+            # Rollback if anything fails during file ops
+            if os.path.exists(backup_path):
+                shutil.copy2(backup_path, POLICY_CONFIG_PATH)
+            raise RuntimeError(f"Commit failed, rolled back: {str(e)}")
+
+        # 10. Write Tamper-Evident Commit Record
+        commit_record = {
+            "commit_id": str(uuid.uuid4()),
+            "timestamp": datetime.now().isoformat(),
+            "run_id": run_id,
+            "patch_request": patch_request,
+            "patch_hash": patch_hash,
+            "pre_hash": pre_hash,
+            "post_hash": post_hash,
+            "backup_path": backup_path,
+            "prev_record_hash": prev_record_hash
+        }
+        
+        # Calculate Record Hash (Hash Chain)
+        commit_record["record_hash"] = _calculate_hash(commit_record)
+        
+        with open(log_path, "a") as f:
+            f.write(json.dumps(commit_record) + "\n")
 
     return {"status": "success", "commit_id": commit_record["commit_id"], "post_hash": post_hash}
 
@@ -136,9 +194,25 @@ def _validate_token(token_path: str, experiment_id: str):
         raise PermissionError(f"Token Mismatch: Granted for {token['grantee']['experiment_id']}, requested for {experiment_id}")
 
     # 4. Revocation Check (Mock)
-    # In prod, check against a revocation list
     if token.get("status") == "revoked":
         raise PermissionError("Autonomy Token Revoked")
+
+def _validate_decision(decision_id: str, experiment_id: str):
+    """
+    Validates the Governance Decision Record.
+    """
+    decision_path = f"{DECISIONS_DIR}/{decision_id}.json"
+    if not os.path.exists(decision_path):
+        raise FileNotFoundError(f"Governance Decision not found: {decision_id}")
+        
+    with open(decision_path, "r") as f:
+        decision = json.load(f)
+        
+    if decision.get("status") != "approved":
+        raise PermissionError(f"Decision {decision_id} is not approved.")
+        
+    if decision.get("experiment_id") != experiment_id:
+        raise PermissionError(f"Decision Mismatch: Approved for {decision.get('experiment_id')}, requested for {experiment_id}")
 
 def _apply_op(config: Dict[str, Any], op: Dict[str, Any], original_config: Dict[str, Any]):
     """
@@ -199,5 +273,5 @@ def _check_monotonic_safety(path: str, new_value: Any, original_config: Dict[str
     if constraint == "max" and new_value > original_value:
         raise PermissionError(f"Safety Violation: Cannot increase {path} ({new_value} > {original_value})")
 
-def _calculate_hash(data: Dict[str, Any]) -> str:
+def _calculate_hash(data: Any) -> str:
     return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
