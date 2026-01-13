@@ -12,7 +12,7 @@ Unlike its predecessor (TM 3.0), which was a static system defined by fixed prom
 | :--- | :--- | :--- |
 | **Mind (Prompts)** | Hardcoded strings in Python | **Git-Backed Genome** (Versioned JSON) |
 | **Context** | Ephemeral (Lost on restart) | **Long-Term Memory** (Vector Store) |
-| **Strategy** | Fixed "Plan-Act-Critique" loop | **Recursive Self-Reprogramming** |
+| **Strategy** | Fixed "Plan-Act-Critique" loop | **Governed Recursive Self-Optimization** |
 | **Safety** | Heuristic Auditing | **Game-Theoretic Validation** (Tournaments) |
 
 ---
@@ -28,16 +28,17 @@ The system retains the foundational 4-Layer Cognitive Stack but expands its capa
 
 ### L2: Reasoning & Strategy (The Mind)
 *   **Orchestrator:** Manages the cognitive loop.
-*   **Genome Loader:** Dynamically loads the "Personality" and "Skills" from the **Git-Backed Genome**.
-*   **Recursive Planner:** Can propose changes to its own Genome to solve novel tasks.
+*   **Recursive Planner:** Decomposes complex tasks into sub-steps with budget-aware recursion.
+*   **Meta-Reasoner:** The "Stopper" that detects loops and thrashing to prevent runaway recursion.
 
 ### L3: Metacognition (The Observer)
-*   **Trace Analysis:** a "Watcher" that detects hallucinations and loops.
-*   **Self-Correction:** Forces the L2 to backtrack when reasoning diverges.
+*   **Trace Logger:** Records immutable, causal traces of every thought and action (`trace.jsonl`).
+*   **Experiment Harness:** A governed mechanism for applying configuration patches (`commit_patch`) with strict safety checks.
 
 ### L4: Governance (The Conscience)
-*   **Constitution:** Immutable high-level values that cannot be overwritten by Self-Reprogramming.
-*   **Tournament Validate:** A simulation environment that tests new "Genome Mutations" against safety constraints before they are merged.
+*   **RLM Constitution:** "Kill Switch" rules that enforce hard limits on depth, cost, and tool usage.
+*   **Autonomy Delegation:** A token-based system (`Autonomy_Token_Schema`) that explicitly grants scoped permissions for self-optimization.
+*   **Tournament Validate:** A simulation environment that tests new "Genome Mutations" against safety constraints.
 
 ---
 
@@ -77,6 +78,10 @@ We have successfully executed the full evolutionary roadmap. Thinking Machine 4.
 *   ✅ **Phase 4: Automation (The Life Cycle)**
     *   **Dynamic Agency:** Secure Python/File Tools (Hands).
     *   **The Evolution Loop:** A fully automated cycle where the machine *Ideates -> Proposes -> Tests -> Evolves*.
+*   ✅ **Phase 5: Governed Recursion (The Self)**
+    *   **RLM Integration:** Recursive Language Model capability for complex, multi-step reasoning.
+    *   **Autonomy Tokens:** Cryptographic delegation of self-modification rights.
+    *   **Safety Harness:** Monotonic constraints and allowlists preventing "accidental AGI" escalation.
 
 **The Thinking Machine is now capable of recursive self-improvement within governed safety bounds.**
 
@@ -94,6 +99,12 @@ Thinking Machine 4.0 is engineered addresses the critical blockers for Enterpris
 3.  **Traceability (L3: Audit Logs)**
     *   *Problem:* Regulators demand explanations for AI decisions.
     *   *Solution:* Every thought, critique, and decision is recorded in immutable, millisecond-precise JSONL traces. The entire "Chain of Thought" is fully auditable.
+---
+
+4.  **Autonomy Tokens (L4: The Permission Slip)**
+    *   *Problem:* Autonomous agents can drift or become dangerous if left unchecked.
+    *   *Solution:* Autonomy is never implicit. It must be cryptographically delegated via **Autonomy Tokens** (`AUT-TOK-YYYYMMDD-001.json`) with strict expiration, scope, and budget limits.
+
 ---
 
 ## License
