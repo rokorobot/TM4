@@ -1,0 +1,7 @@
+{
+  "run_id": "run_6dc36bd7f1689d6d",
+  "status": "error",
+  "error": "RuntimeError: Ollama API Call Failed: HTTPConnectionPool(host='localhost', port=11434): Read timed out. (read timeout=60.0)",
+  "timing_ms": 62249,
+  "trace_schema_version": 1
+}

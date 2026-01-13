@@ -1,0 +1,11 @@
+{
+  "id": "MATH-010",
+  "prompt": "What is the greatest common divisor (GCD) of 48 and 18? Provide only the numerical answer.",
+  "expected": "6",
+  "passed": true,
+  "tool_used": false,
+  "l3_triggered": false,
+  "audit_fail": false,
+  "duration": 17.42,
+  "output_snippet": ".md)\n- The Thinking Machine 3.0 core principle is 'Governed Autonomy'. It ensures that all AI actions are auditable and reversible. (Source: TM3_Constitution.md)\n\n[Step 2]: 6\n\n[Step 3]: 6\n\n[Step 4]: 6"
+}

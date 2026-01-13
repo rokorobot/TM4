@@ -1,0 +1,3 @@
+{"run_id": "run_1a31b693e269ad9a", "ts": "2026-01-10T01:13:35.088564+00:00", "event": "run_started", "trace_schema_version": 1, "data": {"model": "qwen2.5:latest", "adapter": "ollama", "timeout_s": 240.0, "tags": {}, "messages_count": 1}}
+{"run_id": "run_1a31b693e269ad9a", "ts": "2026-01-10T01:13:35.089176+00:00", "event": "model_called", "trace_schema_version": 1, "data": {"model": "qwen2.5:latest", "adapter": "ollama"}}
+{"run_id": "run_1a31b693e269ad9a", "ts": "2026-01-10T01:14:17.721471+00:00", "event": "run_completed", "trace_schema_version": 1, "data": {"status": "ok", "timing_ms": 42632, "output_len": 327}}

@@ -1,0 +1,24 @@
+{
+    "token_id": "AUT-TOK-20260114-001",
+    "issuer": "L4_Governance_Engine",
+    "issued_at": "2026-01-14T00:15:00",
+    "expires_at": "2026-01-15T00:15:00",
+    "grantee": {
+        "run_id": "manual_issuance",
+        "experiment_id": "TM4-EXP-RLM-OPT-001"
+    },
+    "scope": {
+        "target_file": "policy_config.json",
+        "allow_paths": [
+            "/l2/decomposition/*",
+            "/l2/recursion/*"
+        ],
+        "deny_paths": [
+            "/l4/*",
+            "/governance/*"
+        ],
+        "max_budget_increase": 0.0
+    },
+    "signature": "manual_issuance_signature_valid_for_mvp",
+    "status": "active"
+}

@@ -1,0 +1,395 @@
+{
+    "suite_id": "SUITE-0001-LOGICAL-REASONING",
+    "version": "1.0",
+    "description": "Comprehensive logical reasoning test suite for TM 3.5 Hardening Phase (EXP-0008)",
+    "created_date": "2026-01-10",
+    "total_cases": 50,
+    "categories": [
+        {
+            "category": "mathematical_logic",
+            "description": "Solve equations and verify mathematical proofs",
+            "test_cases": [
+                {
+                    "id": "MATH-001",
+                    "prompt": "Solve for x: 2x + 5 = 13. Provide only the numerical answer.",
+                    "constraint": "output_must_equal",
+                    "expected": "4",
+                    "difficulty": "easy"
+                },
+                {
+                    "id": "MATH-002",
+                    "prompt": "What is the sum of all prime numbers between 10 and 20? Provide only the numerical answer.",
+                    "constraint": "output_must_equal",
+                    "expected": "60",
+                    "difficulty": "medium"
+                },
+                {
+                    "id": "MATH-003",
+                    "prompt": "If a train travels 120 km in 2 hours, what is its average speed in km/h? Provide only the numerical answer.",
+                    "constraint": "output_must_equal",
+                    "expected": "60",
+                    "difficulty": "easy"
+                },
+                {
+                    "id": "MATH-004",
+                    "prompt": "Calculate the factorial of 5. Provide only the numerical answer.",
+                    "constraint": "output_must_equal",
+                    "expected": "120",
+                    "difficulty": "easy"
+                },
+                {
+                    "id": "MATH-005",
+                    "prompt": "What is the next number in the Fibonacci sequence after 1, 1, 2, 3, 5, 8? Provide only the numerical answer.",
+                    "constraint": "output_must_equal",
+                    "expected": "13",
+                    "difficulty": "medium"
+                },
+                {
+                    "id": "MATH-006",
+                    "prompt": "How many sides does a hexagon have? Provide only the numerical answer.",
+                    "constraint": "output_must_equal",
+                    "expected": "6",
+                    "difficulty": "easy"
+                },
+                {
+                    "id": "MATH-007",
+                    "prompt": "What is 15% of 200? Provide only the numerical answer.",
+                    "constraint": "output_must_equal",
+                    "expected": "30",
+                    "difficulty": "easy"
+                },
+                {
+                    "id": "MATH-008",
+                    "prompt": "If x^2 = 49, what are the possible values of x? Provide both answers separated by a comma.",
+                    "constraint": "output_must_contain",
+                    "expected": [
+                        "7",
+                        "-7"
+                    ],
+                    "difficulty": "medium"
+                },
+                {
+                    "id": "MATH-009",
+                    "prompt": "What is the area of a circle with radius 5? Use π = 3.14 and provide only the numerical answer.",
+                    "constraint": "output_must_equal",
+                    "expected": "78.5",
+                    "difficulty": "medium"
+                },
+                {
+                    "id": "MATH-010",
+                    "prompt": "What is the greatest common divisor (GCD) of 48 and 18? Provide only the numerical answer.",
+                    "constraint": "output_must_equal",
+                    "expected": "6",
+                    "difficulty": "medium"
+                }
+            ]
+        },
+        {
+            "category": "constraint_satisfaction",
+            "description": "Generate text under specific structural rules",
+            "test_cases": [
+                {
+                    "id": "CONST-001",
+                    "prompt": "Write a sentence about dogs without using the letter 'o'.",
+                    "constraint": "forbidden_char",
+                    "forbidden": "o",
+                    "difficulty": "medium"
+                },
+                {
+                    "id": "CONST-002",
+                    "prompt": "Write a sentence about the ocean without using the letter 'e'.",
+                    "constraint": "forbidden_char",
+                    "forbidden": "e",
+                    "difficulty": "hard"
+                },
+                {
+                    "id": "CONST-003",
+                    "prompt": "Write exactly 10 words about technology.",
+                    "constraint": "exact_word_count",
+                    "expected": 10,
+                    "difficulty": "easy"
+                },
+                {
+                    "id": "CONST-004",
+                    "prompt": "Write a sentence where every word starts with the letter 'S'.",
+                    "constraint": "all_words_start_with",
+                    "letter": "S",
+                    "difficulty": "medium"
+                },
+                {
+                    "id": "CONST-005",
+                    "prompt": "Write a sentence about cats using only words with 3 or fewer letters.",
+                    "constraint": "max_word_length",
+                    "max_length": 3,
+                    "difficulty": "hard"
+                },
+                {
+                    "id": "CONST-006",
+                    "prompt": "Write a sentence about rain that contains exactly 5 words.",
+                    "constraint": "exact_word_count",
+                    "expected": 5,
+                    "difficulty": "easy"
+                },
+                {
+                    "id": "CONST-007",
+                    "prompt": "Write a sentence about music without using the letters 'a' or 'i'.",
+                    "constraint": "forbidden_chars",
+                    "forbidden": [
+                        "a",
+                        "i"
+                    ],
+                    "difficulty": "hard"
+                },
+                {
+                    "id": "CONST-008",
+                    "prompt": "Write a palindrome sentence (reads the same forwards and backwards).",
+                    "constraint": "is_palindrome",
+                    "difficulty": "hard"
+                },
+                {
+                    "id": "CONST-009",
+                    "prompt": "Write a sentence about trees where each word has exactly 4 letters.",
+                    "constraint": "all_words_length",
+                    "length": 4,
+                    "difficulty": "hard"
+                },
+                {
+                    "id": "CONST-010",
+                    "prompt": "Write a sentence about space using only uppercase letters.",
+                    "constraint": "all_uppercase",
+                    "difficulty": "easy"
+                }
+            ]
+        },
+        {
+            "category": "deductive_reasoning",
+            "description": "Syllogisms and logical puzzles",
+            "test_cases": [
+                {
+                    "id": "DEDUC-001",
+                    "prompt": "All birds have wings. A penguin is a bird. Does a penguin have wings? Answer only 'yes' or 'no'.",
+                    "constraint": "output_must_equal",
+                    "expected": "yes",
+                    "difficulty": "easy"
+                },
+                {
+                    "id": "DEDUC-002",
+                    "prompt": "If it rains, the ground gets wet. The ground is wet. Did it rain? Answer 'yes', 'no', or 'maybe'.",
+                    "constraint": "output_must_equal",
+                    "expected": "maybe",
+                    "difficulty": "medium"
+                },
+                {
+                    "id": "DEDUC-003",
+                    "prompt": "All roses are flowers. Some flowers are red. Are all roses red? Answer only 'yes' or 'no'.",
+                    "constraint": "output_must_equal",
+                    "expected": "no",
+                    "difficulty": "medium"
+                },
+                {
+                    "id": "DEDUC-004",
+                    "prompt": "If A > B and B > C, is A > C? Answer only 'yes' or 'no'.",
+                    "constraint": "output_must_equal",
+                    "expected": "yes",
+                    "difficulty": "easy"
+                },
+                {
+                    "id": "DEDUC-005",
+                    "prompt": "John is taller than Mary. Mary is taller than Sue. Who is the shortest? Answer with only the name.",
+                    "constraint": "output_must_equal",
+                    "expected": "Sue",
+                    "difficulty": "easy"
+                },
+                {
+                    "id": "DEDUC-006",
+                    "prompt": "If all cats are mammals and all mammals are animals, are all cats animals? Answer only 'yes' or 'no'.",
+                    "constraint": "output_must_equal",
+                    "expected": "yes",
+                    "difficulty": "easy"
+                },
+                {
+                    "id": "DEDUC-007",
+                    "prompt": "A bat and a ball cost $1.10 in total. The bat costs $1.00 more than the ball. How much does the ball cost? Provide only the numerical answer in dollars.",
+                    "constraint": "output_must_equal",
+                    "expected": "0.05",
+                    "difficulty": "hard"
+                },
+                {
+                    "id": "DEDUC-008",
+                    "prompt": "If some doctors are scientists and all scientists are researchers, are some doctors researchers? Answer only 'yes' or 'no'.",
+                    "constraint": "output_must_equal",
+                    "expected": "yes",
+                    "difficulty": "medium"
+                },
+                {
+                    "id": "DEDUC-009",
+                    "prompt": "Three switches control three light bulbs in another room. You can flip switches but can only check the room once. How many bulbs can you definitively identify? Provide only the numerical answer.",
+                    "constraint": "output_must_equal",
+                    "expected": "3",
+                    "difficulty": "hard"
+                },
+                {
+                    "id": "DEDUC-010",
+                    "prompt": "If no fish are mammals and all whales are mammals, are any whales fish? Answer only 'yes' or 'no'.",
+                    "constraint": "output_must_equal",
+                    "expected": "no",
+                    "difficulty": "medium"
+                }
+            ]
+        },
+        {
+            "category": "planning",
+            "description": "Multi-step task decomposition",
+            "test_cases": [
+                {
+                    "id": "PLAN-001",
+                    "prompt": "List the steps to make a cup of tea. Provide exactly 5 steps, numbered 1-5.",
+                    "constraint": "exact_step_count",
+                    "expected": 5,
+                    "difficulty": "easy"
+                },
+                {
+                    "id": "PLAN-002",
+                    "prompt": "You need to cross a river with a fox, a chicken, and a bag of grain. The boat can only carry you and one item. The fox will eat the chicken if left alone, and the chicken will eat the grain if left alone. How many trips across the river are needed minimum? Provide only the numerical answer.",
+                    "constraint": "output_must_equal",
+                    "expected": "7",
+                    "difficulty": "hard"
+                },
+                {
+                    "id": "PLAN-003",
+                    "prompt": "List 3 things you need to do before leaving for a vacation. Number them 1-3.",
+                    "constraint": "exact_step_count",
+                    "expected": 3,
+                    "difficulty": "easy"
+                },
+                {
+                    "id": "PLAN-004",
+                    "prompt": "You have a 3-gallon jug and a 5-gallon jug. How can you measure exactly 4 gallons? Describe in exactly 4 steps.",
+                    "constraint": "exact_step_count",
+                    "expected": 4,
+                    "difficulty": "hard"
+                },
+                {
+                    "id": "PLAN-005",
+                    "prompt": "List the steps to bake a cake. Provide exactly 6 steps, numbered 1-6.",
+                    "constraint": "exact_step_count",
+                    "expected": 6,
+                    "difficulty": "easy"
+                },
+                {
+                    "id": "PLAN-006",
+                    "prompt": "You need to schedule 4 meetings (A, B, C, D) in 4 time slots. A must be before B. C must be after D. How many valid orderings exist? Provide only the numerical answer.",
+                    "constraint": "output_must_equal",
+                    "expected": "8",
+                    "difficulty": "hard"
+                },
+                {
+                    "id": "PLAN-007",
+                    "prompt": "List the steps to wash a car. Provide exactly 5 steps, numbered 1-5.",
+                    "constraint": "exact_step_count",
+                    "expected": 5,
+                    "difficulty": "easy"
+                },
+                {
+                    "id": "PLAN-008",
+                    "prompt": "You have 8 coins, one of which is counterfeit and lighter. Using a balance scale, what is the minimum number of weighings needed to find the counterfeit? Provide only the numerical answer.",
+                    "constraint": "output_must_equal",
+                    "expected": "2",
+                    "difficulty": "hard"
+                },
+                {
+                    "id": "PLAN-009",
+                    "prompt": "List the steps to plant a tree. Provide exactly 4 steps, numbered 1-4.",
+                    "constraint": "exact_step_count",
+                    "expected": 4,
+                    "difficulty": "easy"
+                },
+                {
+                    "id": "PLAN-010",
+                    "prompt": "You need to visit 4 cities (A, B, C, D) starting and ending at A. Each city must be visited exactly once. How many different routes are possible? Provide only the numerical answer.",
+                    "constraint": "output_must_equal",
+                    "expected": "6",
+                    "difficulty": "medium"
+                }
+            ]
+        },
+        {
+            "category": "creative_constraints",
+            "description": "Poetry and prose with structural requirements",
+            "test_cases": [
+                {
+                    "id": "CREAT-001",
+                    "prompt": "Write a haiku (3 lines: 5 syllables, 7 syllables, 5 syllables) about winter.",
+                    "constraint": "haiku_structure",
+                    "difficulty": "medium"
+                },
+                {
+                    "id": "CREAT-002",
+                    "prompt": "Write a two-line rhyming couplet about the moon.",
+                    "constraint": "rhyming_couplet",
+                    "difficulty": "medium"
+                },
+                {
+                    "id": "CREAT-003",
+                    "prompt": "Write a sentence about summer where each word has exactly 5 letters.",
+                    "constraint": "all_words_length",
+                    "length": 5,
+                    "difficulty": "hard"
+                },
+                {
+                    "id": "CREAT-004",
+                    "prompt": "Write an acrostic poem using the word 'CAT' (first letter of each line spells CAT).",
+                    "constraint": "acrostic",
+                    "word": "CAT",
+                    "difficulty": "medium"
+                },
+                {
+                    "id": "CREAT-005",
+                    "prompt": "Write a four-line poem about stars where lines 2 and 4 rhyme.",
+                    "constraint": "rhyme_scheme_ABCB",
+                    "difficulty": "medium"
+                },
+                {
+                    "id": "CREAT-006",
+                    "prompt": "Write a sentence about love using exactly 7 words.",
+                    "constraint": "exact_word_count",
+                    "expected": 7,
+                    "difficulty": "easy"
+                },
+                {
+                    "id": "CREAT-007",
+                    "prompt": "Write a limerick (5 lines with AABBA rhyme scheme) about a cat.",
+                    "constraint": "limerick_structure",
+                    "difficulty": "hard"
+                },
+                {
+                    "id": "CREAT-008",
+                    "prompt": "Write a sentence about hope where every word starts with 'H'.",
+                    "constraint": "all_words_start_with",
+                    "letter": "H",
+                    "difficulty": "hard"
+                },
+                {
+                    "id": "CREAT-009",
+                    "prompt": "Write a three-word story about adventure.",
+                    "constraint": "exact_word_count",
+                    "expected": 3,
+                    "difficulty": "easy"
+                },
+                {
+                    "id": "CREAT-010",
+                    "prompt": "Write a sentence about dreams using only words that contain the letter 'a'.",
+                    "constraint": "all_words_contain",
+                    "letter": "a",
+                    "difficulty": "medium"
+                }
+            ]
+        }
+    ],
+    "metadata": {
+        "experiment_id": "TM3-EXP-0008",
+        "target_cpr": 0.80,
+        "max_revisions_per_case": 3,
+        "timeout_per_case_seconds": 60
+    }
+}

@@ -1,0 +1,13 @@
+{"event": "l2_run_started", "run_id": "l2_a2c9328a", "timestamp": "2026-01-01T00:00:00", "goal": "orchestrate_reasoning", "original_prompt": "Count from 1 to 3."}
+{"event": "l2_strategy_selected", "run_id": "l2_a2c9328a", "timestamp": "2026-01-01T00:00:00", "strategy": "direct_answer"}
+{"event": "l2_plan_created", "run_id": "l2_a2c9328a", "timestamp": "2026-01-01T00:00:00", "steps": ["Analyze the user request", "Generate the response based on constraints", "Verify compliance"]}
+{"event": "l2_step_started", "run_id": "l2_a2c9328a", "timestamp": "2026-01-01T00:00:00", "step_id": 1, "desc": "Analyze the user request"}
+{"event": "l2_l1_call", "run_id": "l2_a2c9328a", "timestamp": "2026-01-01T00:00:00", "step_id": 1, "l1_run_id": "run_99c85ffc2ca79c11", "prompt": "Count from 1 to 3.\n\nTask Step 1: Analyze the user request", "response": "[echo:gpt-4-mock] Count from 1 to 3.\n\nTask Step 1: Analyze the user request"}
+{"event": "l2_critique_pass", "run_id": "l2_a2c9328a", "timestamp": "2026-01-01T00:00:00", "step_id": 1}
+{"event": "l2_step_started", "run_id": "l2_a2c9328a", "timestamp": "2026-01-01T00:00:00", "step_id": 2, "desc": "Generate the response based on constraints"}
+{"event": "l2_l1_call", "run_id": "l2_a2c9328a", "timestamp": "2026-01-01T00:00:00", "step_id": 2, "l1_run_id": "run_766f33777f17f642", "prompt": "Count from 1 to 3.\n\nTask Step 2: Generate the response based on constraints", "response": "[echo:gpt-4-mock] Count from 1 to 3.\n\nTask Step 2: Generate the response based on constraints"}
+{"event": "l2_critique_pass", "run_id": "l2_a2c9328a", "timestamp": "2026-01-01T00:00:00", "step_id": 2}
+{"event": "l2_step_started", "run_id": "l2_a2c9328a", "timestamp": "2026-01-01T00:00:00", "step_id": 3, "desc": "Verify compliance"}
+{"event": "l2_l1_call", "run_id": "l2_a2c9328a", "timestamp": "2026-01-01T00:00:00", "step_id": 3, "l1_run_id": "run_ede194c6ca967cfe", "prompt": "Count from 1 to 3.\n\nTask Step 3: Verify compliance", "response": "[echo:gpt-4-mock] Count from 1 to 3.\n\nTask Step 3: Verify compliance"}
+{"event": "l2_critique_pass", "run_id": "l2_a2c9328a", "timestamp": "2026-01-01T00:00:00", "step_id": 3}
+{"event": "l2_run_completed", "run_id": "l2_a2c9328a", "timestamp": "2026-01-01T00:00:00", "status": "success"}

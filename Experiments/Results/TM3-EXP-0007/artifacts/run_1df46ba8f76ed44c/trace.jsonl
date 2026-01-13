@@ -1,0 +1,3 @@
+{"run_id": "run_1df46ba8f76ed44c", "ts": "2026-01-03T23:24:26.708726+00:00", "event": "run_started", "trace_schema_version": 1, "data": {"model": "qwen2.5", "adapter": "ollama", "timeout_s": 60.0, "tags": {}, "messages_count": 1}}
+{"run_id": "run_1df46ba8f76ed44c", "ts": "2026-01-03T23:24:26.709130+00:00", "event": "model_called", "trace_schema_version": 1, "data": {"model": "qwen2.5", "adapter": "ollama"}}
+{"run_id": "run_1df46ba8f76ed44c", "ts": "2026-01-03T23:25:28.882522+00:00", "event": "run_failed", "trace_schema_version": 1, "data": {"status": "error", "timing_ms": 62173, "error": "RuntimeError: Ollama API Call Failed: HTTPConnectionPool(host='localhost', port=11434): Read timed out. (read timeout=60.0)"}}

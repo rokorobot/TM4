@@ -1,0 +1,7 @@
+{
+  "run_id": "run_06173a62976dcaa7",
+  "status": "error",
+  "error": "ValueError: Unknown adapter: broken_non_existent_adapter",
+  "timing_ms": 67,
+  "trace_schema_version": 1
+}

@@ -1,0 +1,11 @@
+{
+  "run_id": "run_8bbe5da0001e6125",
+  "status": "ok",
+  "output_text": "[Mock] Sandboxed Response",
+  "timing_ms": 4920,
+  "trace_schema_version": 1,
+  "meta": {
+    "adapter": "mock",
+    "model": "test-model"
+  }
+}

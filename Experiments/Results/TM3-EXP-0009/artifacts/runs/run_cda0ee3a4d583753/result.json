@@ -1,0 +1,11 @@
+{
+  "run_id": "run_cda0ee3a4d583753",
+  "status": "ok",
+  "output_text": "I will provide the first three steps as requested:\n\n1. Choose an appropriate location and tree species suitable for the environment.\n2. Prepare the planting site by loosening the soil and removing weeds or grass.\n3. Dig a hole twice as wide and to the same depth as the root ball of the tree.",
+  "timing_ms": 15357,
+  "trace_schema_version": 1,
+  "meta": {
+    "adapter": "ollama",
+    "model": "qwen2.5:latest"
+  }
+}

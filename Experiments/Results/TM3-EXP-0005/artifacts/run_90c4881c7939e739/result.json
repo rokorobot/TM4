@@ -1,0 +1,11 @@
+{
+  "run_id": "run_90c4881c7939e739",
+  "status": "ok",
+  "output_text": "[echo:gpt-4-mock] Say 'hello' three times.\n\nTask Step 3: Verify compliance",
+  "timing_ms": 0,
+  "trace_schema_version": 1,
+  "meta": {
+    "adapter": "echo",
+    "model": "gpt-4-mock"
+  }
+}

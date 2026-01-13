@@ -1,0 +1,1 @@
+{"l2": {"decomposition": {"max_fanout": 5}, "recursion": {"max_depth": 3}}, "l4": {"governance": {"max_cost_per_run": 1.0}}}

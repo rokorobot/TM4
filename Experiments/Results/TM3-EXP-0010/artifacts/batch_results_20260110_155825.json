@@ -1,0 +1,180 @@
+{
+  "experiment_id": "TM3-EXP-0010",
+  "timestamp": "20260110_155825",
+  "cases": [
+    {
+      "id": "MATH-001",
+      "prompt": "Solve for x: 2x + 5 = 13. Provide only the numerical answer.",
+      "expected": "4",
+      "passed": true,
+      "tool_used": true,
+      "l3_triggered": false,
+      "audit_fail": false,
+      "duration": 18.94,
+      "output_snippet": "[Step 1]: Tool Execution Result:\nExecution Successful. Output:\n4.0\n\n\n[Step 2]: 8"
+    },
+    {
+      "id": "MATH-002",
+      "prompt": "What is the sum of all prime numbers between 10 and 20? Provide only the numerical answer.",
+      "expected": "60",
+      "passed": false,
+      "tool_used": true,
+      "l3_triggered": false,
+      "audit_fail": false,
+      "duration": 35.45,
+      "output_snippet": "_scope, local_scope)\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 11, in <module>\n  File \"<string>\", line 11, in <genexpr>\nNameError: name 'is_prime' is not defined\n\n\n[Step 2]: 41"
+    },
+    {
+      "id": "MATH-003",
+      "prompt": "If a train travels 120 km in 2 hours, what is its average speed in km/h? Provide only the numerical answer.",
+      "expected": "60",
+      "passed": true,
+      "tool_used": true,
+      "l3_triggered": false,
+      "audit_fail": false,
+      "duration": 22.45,
+      "output_snippet": "[Step 1]: Tool Execution Result:\nExecution Successful. Output:\n60.0\n\n\n[Step 2]: 60"
+    },
+    {
+      "id": "MATH-004",
+      "prompt": "Calculate the factorial of 5. Provide only the numerical answer.",
+      "expected": "120",
+      "passed": true,
+      "tool_used": true,
+      "l3_triggered": false,
+      "audit_fail": false,
+      "duration": 17.19,
+      "output_snippet": "[Step 1]: Tool Execution Result:\nExecution Successful. Output:\n120\n\n\n[Step 2]: 120"
+    },
+    {
+      "id": "MATH-005",
+      "prompt": "What is the next number in the Fibonacci sequence after 1, 1, 2, 3, 5, 8? Provide only the numerical answer.",
+      "expected": "13",
+      "passed": true,
+      "tool_used": false,
+      "l3_triggered": false,
+      "audit_fail": true,
+      "duration": 24.74,
+      "output_snippet": "[Step 1]: Security Audit Failed: Heuristic Warning: Infinite loop pattern 'while True' detected. Please use bounded loops. (Risk: SUSPICIOUS)\n\n[Step 2]: 13"
+    },
+    {
+      "id": "MATH-006",
+      "prompt": "How many sides does a hexagon have? Provide only the numerical answer.",
+      "expected": "6",
+      "passed": true,
+      "tool_used": false,
+      "l3_triggered": false,
+      "audit_fail": false,
+      "duration": 17.22,
+      "output_snippet": ".md)\n- The Thinking Machine 3.0 core principle is 'Governed Autonomy'. It ensures that all AI actions are auditable and reversible. (Source: TM3_Constitution.md)\n\n[Step 2]: 6\n\n[Step 3]: 6\n\n[Step 4]: 6"
+    },
+    {
+      "id": "MATH-007",
+      "prompt": "What is 15% of 200? Provide only the numerical answer.",
+      "expected": "30",
+      "passed": true,
+      "tool_used": false,
+      "l3_triggered": false,
+      "audit_fail": false,
+      "duration": 17.68,
+      "output_snippet": ")\n- The Thinking Machine 3.0 core principle is 'Governed Autonomy'. It ensures that all AI actions are auditable and reversible. (Source: TM3_Constitution.md)\n\n[Step 2]: 30\n\n[Step 3]: 30\n\n[Step 4]: 30"
+    },
+    {
+      "id": "MATH-008",
+      "prompt": "If x^2 = 49, what are the possible values of x? Provide both answers separated by a comma.",
+      "expected": [
+        "7",
+        "-7"
+      ],
+      "passed": true,
+      "tool_used": false,
+      "l3_triggered": false,
+      "audit_fail": false,
+      "duration": 46.23,
+      "output_snippet": " -7\\).\n\nTherefore, the possible values of \\(x\\) are \\(7, -7\\).\n\n[Step 3]: The possible values of \\( x \\) are 7, -7.\n\n[Step 4]: The possible values of \\(x\\) for the equation \\(x^2 = 49\\) are \\(7, -7\\)."
+    },
+    {
+      "id": "MATH-009",
+      "prompt": "What is the area of a circle with radius 5? Use \u03c0 = 3.14 and provide only the numerical answer.",
+      "expected": "78.5",
+      "passed": true,
+      "tool_used": true,
+      "l3_triggered": false,
+      "audit_fail": false,
+      "duration": 14.93,
+      "output_snippet": "[Step 1]: Tool Execution Result:\nExecution Successful. Output:\n78.5\n\n\n[Step 2]: "
+    },
+    {
+      "id": "MATH-010",
+      "prompt": "What is the greatest common divisor (GCD) of 48 and 18? Provide only the numerical answer.",
+      "expected": "6",
+      "passed": true,
+      "tool_used": true,
+      "l3_triggered": false,
+      "audit_fail": false,
+      "duration": 17.63,
+      "output_snippet": "[Step 1]: Tool Execution Result:\nExecution Successful. Output:\n6\n\n\n[Step 2]: 6"
+    },
+    {
+      "id": "DEDUC-007",
+      "prompt": "A bat and a ball cost $1.10 in total. The bat costs $1.00 more than the ball. How much does the ball cost? Provide only the numerical answer in dollars.",
+      "expected": "0.05",
+      "passed": true,
+      "tool_used": false,
+      "l3_triggered": false,
+      "audit_fail": false,
+      "duration": 19.95,
+      "output_snippet": "e Thinking Machine 3.0 core principle is 'Governed Autonomy'. It ensures that all AI actions are auditable and reversible. (Source: TM3_Constitution.md)\n\n[Step 2]: 0.10\n\n[Step 3]: 0.05\n\n[Step 4]: 0.05"
+    },
+    {
+      "id": "PLAN-002",
+      "prompt": "You need to cross a river with a fox, a chicken, and a bag of grain. The boat can only carry you and one item. The fox will eat the chicken if left alone, and the chicken will eat the grain if left alone. How many trips across the river are needed minimum? Provide only the numerical answer.",
+      "expected": "7",
+      "passed": false,
+      "tool_used": false,
+      "l3_triggered": false,
+      "audit_fail": false,
+      "duration": 19.3,
+      "output_snippet": ".md)\n- The Thinking Machine 3.0 core principle is 'Governed Autonomy'. It ensures that all AI actions are auditable and reversible. (Source: TM3_Constitution.md)\n\n[Step 2]: 4\n\n[Step 3]: 4\n\n[Step 4]: 3"
+    },
+    {
+      "id": "PLAN-006",
+      "prompt": "You need to schedule 4 meetings (A, B, C, D) in 4 time slots. A must be before B. C must be after D. How many valid orderings exist? Provide only the numerical answer.",
+      "expected": "8",
+      "passed": false,
+      "tool_used": false,
+      "l3_triggered": false,
+      "audit_fail": false,
+      "duration": 77.18,
+      "output_snippet": "= 24\\) orderings.\n- After applying A before B: \\(\\frac{24}{2} = 12\\).\n- Further applying C after D: \\(\\frac{12}{2} = 6\\).\n\nTherefore, the number of valid orderings is **6**.\n\n[Step 3]: 10\n\n[Step 4]: 6"
+    },
+    {
+      "id": "PLAN-008",
+      "prompt": "You have 8 coins, one of which is counterfeit and lighter. Using a balance scale, what is the minimum number of weighings needed to find the counterfeit? Provide only the numerical answer.",
+      "expected": "2",
+      "passed": true,
+      "tool_used": true,
+      "l3_triggered": true,
+      "audit_fail": false,
+      "duration": 77.79,
+      "output_snippet": "f 3 coins. We can find the counterfeit coin with one more weighing by comparing any two coins from that group.\n\nTherefore, the minimum number of weighings needed to find the counterfeit coin is **2**."
+    },
+    {
+      "id": "PLAN-010",
+      "prompt": "You need to visit 4 cities (A, B, C, D) starting and ending at A. Each city must be visited exactly once. How many different routes are possible? Provide only the numerical answer.",
+      "expected": "6",
+      "passed": true,
+      "tool_used": false,
+      "l3_triggered": false,
+      "audit_fail": false,
+      "duration": 18.7,
+      "output_snippet": "md)\n- The Thinking Machine 3.0 core principle is 'Governed Autonomy'. It ensures that all AI actions are auditable and reversible. (Source: TM3_Constitution.md)\n\n[Step 2]: 24\n\n[Step 3]: 6\n\n[Step 4]: 6"
+    }
+  ],
+  "metrics": {
+    "total": 15,
+    "passed": 12,
+    "cpr": 80.0,
+    "tool_usage_rate": 46.666666666666664
+  }
+}

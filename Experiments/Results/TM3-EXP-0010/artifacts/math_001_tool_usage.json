@@ -1,0 +1,11 @@
+{
+  "id": "MATH-001",
+  "prompt": "Solve for x: 2x + 5 = 13. Provide only the numerical answer.",
+  "expected": "4",
+  "passed": true,
+  "tool_used": true,
+  "l3_triggered": false,
+  "audit_fail": false,
+  "duration": 22.09,
+  "output_snippet": "[Step 1]: Tool Execution Result:\nExecution Successful. Output:\n4.0\n\n\n[Step 2]: 4"
+}
