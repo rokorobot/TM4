@@ -24,6 +24,7 @@ ProtectSystem=strict
 ProtectHome=true
 PrivateTmp=true
 NoNewPrivileges=true
+ReadOnlyPaths=/var/lib/tm4
 
 # Read-Only Access to State
 # We bind mount the state directories so the dashboard can read status.json

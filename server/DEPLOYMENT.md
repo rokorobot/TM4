@@ -35,7 +35,8 @@ A minimal FastAPI application that serves the system status (read from `status.j
 
 **File**: [tm4-dashboard.service](tm4-dashboard.service)
 Systemd unit to run the dashboard as the read-only `app` user.
-- **Reliability**: `Restart=on-failure`, `TimeoutStopSec=30`.
+- **Reliability**: `Restart=on-failure`, `TimeoutStopSec=30`, `KillMode=mixed`.
+- **Hardening**: `ReadOnlyPaths=/var/lib/tm4` (Explicitly denies writes).
 
 **Status Contract**: `status.json` is written **atomically** (write-fsync-rename) and includes a `schema_version`.
 
