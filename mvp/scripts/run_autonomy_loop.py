@@ -128,15 +128,23 @@ def run_evolution_cycle(cycle_id: int):
         print("[STASIS] Mutation failed to outperform baseline. Reverting.")
 
     # 6. Write Status Contract (Server Dashboard)
+    def calculate_file_hash(filepath):
+        import hashlib
+        if not os.path.exists(filepath): return "MISSING"
+        try:
+            with open(filepath, "rb") as f:
+                return hashlib.sha256(f.read()).hexdigest()[:16]
+        except Exception: return "ERROR"
+
     status_data = {
         "ts_utc": datetime.now(timezone.utc).isoformat(),
         "cycle_id": cycle_id,
-        "last_success_ts_utc": datetime.now(timezone.utc).isoformat() if result['winner'] == 'MUTANT' else None, # Simplified for MVP
+        "last_success_ts_utc": datetime.now(timezone.utc).isoformat() if result['winner'] == 'MUTANT' else None, # Simplified
         "consecutive_failures": 0, # Simplified
         "last_error_summary": None,
         "last_run_path": f"mvp/runs/{ideation_result.run_id}" if 'ideation_result' in locals() and ideation_result.status == "ok" else None,
-        "genome_hash": "TODO", # Placeholder
-        "policy_config_hash": "TODO" # Placeholder
+        "genome_hash": calculate_file_hash(os.path.join(GENOME_DIR, "prompts.json")),
+        "policy_config_hash": calculate_file_hash("policy_config.json")
     }
     
     status_path = os.path.join(GENOME_DIR, "status.json")
