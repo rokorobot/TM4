@@ -1,0 +1,44 @@
+[Unit]
+Description=TM4 Governance Service (authoritative change control)
+Documentation=https://github.com/your-org/thinking-machine-4
+After=network.target
+Wants=network.target
+
+[Service]
+# Identity
+User=tm4
+Group=tm4
+Type=simple
+
+# Execution
+WorkingDirectory=/opt/tm4
+ExecStart=/opt/tm4/server/run_tm4_governance.sh
+
+# Security & Reliability
+Restart=always
+RestartSec=2
+TimeoutStartSec=30
+TimeoutStopSec=30
+
+# Hardening (Strict)
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+
+# ReadWritePaths
+# We need write access to the bind mount targets and logs
+ReadWritePaths=/var/lib/tm4 /var/log/tm4 /opt/tm4/mvp/runs /opt/tm4/Governance /opt/tm4/mvp/data/genome
+
+# Bind Mounts (Map persistent state to code locations)
+# This allows "Server Shift" without recoding the application paths.
+BindPaths=/var/lib/tm4/runs:/opt/tm4/mvp/runs
+BindPaths=/var/lib/tm4/governance:/opt/tm4/Governance
+BindPaths=/var/lib/tm4/state/genome:/opt/tm4/mvp/data/genome
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
