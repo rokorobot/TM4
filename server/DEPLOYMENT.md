@@ -39,7 +39,16 @@ Systemd unit to run the dashboard as the read-only `app` user.
 
 **Status Contract**: `status.json` is written **atomically** (write-fsync-rename) and includes a `schema_version`.
 
-### 4. Server Setup Script
+**Status Contract**: `status.json` is written **atomically** (write-fsync-rename) and includes a `schema_version`.
+
+### 4. Cold Start Behavior
+The dashboard will return "not ready" or an error until the first autonomy cycle completes and writes the `status.json` file.
+- **Status File Location**:
+    - Server Filesystem: `/var/lib/tm4/state/genome/status.json`
+    - App View (Bind Mount): `/opt/tm4/mvp/data/genome/status.json`
+    - Dashboard Reads From: `TM4_STATUS_FILE` (defaults to `/opt/tm4/mvp/data/genome/status.json`)
+
+### 5. Server Setup Script
 **File**: [setup_server.sh](setup_server.sh)
 
 This script automates the server configuration:
@@ -63,6 +72,18 @@ When you are ready to deploy to a Linux server:
     - Installing Python dependencies.
     - Creating the empty bind mount directories in the repo.
     - Enabling and starting the systemd service.
+
+6.  **Validate Deployment**:
+    Run these commands to verify everything is working:
+    ```bash
+    sudo systemctl daemon-reload
+    sudo systemctl restart tm4-governance tm4-dashboard
+
+    sudo systemctl status tm4-dashboard --no-pager
+    sudo journalctl -u tm4-dashboard -n 80 --no-pager
+
+    curl -s http://127.0.0.1:8000/status | jq .
+    ```
 
 ## Verification
 I have verified that the files are created in the root of your repository and contain the correct configurations based on your requirements.
