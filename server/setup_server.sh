@@ -86,8 +86,13 @@ echo "   # Install Service"
 echo "   sudo cp /opt/tm4/server/tm4-governance.service /etc/systemd/system/"
 echo "   sudo systemctl daemon-reload"
 echo "   sudo systemctl enable tm4-governance"
-echo "   sudo systemctl start tm4-governance"
+echo "   sudo systemctl start tm4-governance
+
+   # Install Dashboard Service
+   sudo cp /opt/tm4/server/tm4-dashboard.service /etc/systemd/system/
+   sudo systemctl enable tm4-dashboard
+   sudo systemctl start tm4-dashboard"
 echo ""
 echo "5. Check Status:"
-echo "   sudo systemctl status tm4-governance"
+echo "   sudo systemctl status tm4-governance tm4-dashboard"
 echo "   sudo journalctl -u tm4-governance -f"

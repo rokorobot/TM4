@@ -28,7 +28,14 @@ It includes:
 2. **Daemon Loop**: Runs the autonomy loop continuously with configurable sleep and backoff.
 3. **Signal Handling**: Gracefully stops on SIGTERM/SIGINT.
 
-### 3. Server Setup Script
+### 3. Server Dashboard
+**File**: [dashboard.py](dashboard.py)
+A minimal FastAPI application that serves the system status (read from `status.json`) via HTML and JSON.
+
+**File**: [tm4-dashboard.service](tm4-dashboard.service)
+Systemd unit to run the dashboard as the read-only `app` user.
+
+### 4. Server Setup Script
 **File**: [setup_server.sh](setup_server.sh)
 
 This script automates the server configuration:

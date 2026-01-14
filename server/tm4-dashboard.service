@@ -1,0 +1,38 @@
+[Unit]
+Description=TM4 Governance Dashboard (Read-Only Observer)
+Documentation=https://github.com/rokorobot/ThinkingMachine-4.0
+After=network.target
+
+[Service]
+# Identity (Read-Only User)
+User=app
+Group=app
+Type=simple
+
+# Execution
+WorkingDirectory=/opt/tm4
+ExecStart=/opt/tm4/.venv/bin/uvicorn server.dashboard:app --host 127.0.0.1 --port 8000
+
+# Security & Reliability
+Restart=always
+RestartSec=10
+TimeoutStopSec=10
+KillMode=mixed
+
+# Hardening
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+
+# Read-Only Access to State
+# We bind mount the state directories so the dashboard can read status.json
+BindPaths=/var/lib/tm4/state/genome:/opt/tm4/mvp/data/genome:ro
+BindPaths=/var/lib/tm4/runs:/opt/tm4/mvp/runs:ro
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

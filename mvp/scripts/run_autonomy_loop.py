@@ -127,5 +127,26 @@ def run_evolution_cycle(cycle_id: int):
     else:
         print("[STASIS] Mutation failed to outperform baseline. Reverting.")
 
+    # 6. Write Status Contract (Server Dashboard)
+    status_data = {
+        "ts_utc": datetime.now(timezone.utc).isoformat(),
+        "cycle_id": cycle_id,
+        "last_success_ts_utc": datetime.now(timezone.utc).isoformat() if result['winner'] == 'MUTANT' else None, # Simplified for MVP
+        "consecutive_failures": 0, # Simplified
+        "last_error_summary": None,
+        "last_run_path": f"mvp/runs/{ideation_result.run_id}" if 'ideation_result' in locals() and ideation_result.status == "ok" else None,
+        "genome_hash": "TODO", # Placeholder
+        "policy_config_hash": "TODO" # Placeholder
+    }
+    
+    status_path = os.path.join(GENOME_DIR, "status.json")
+    try:
+        with open(status_path, "w") as f:
+            json.dump(status_data, f, indent=4)
+        print(f"[STATUS] Written to {status_path}")
+    except Exception as e:
+        print(f"[STATUS] Failed to write status: {e}")
+
 if __name__ == "__main__":
+    from datetime import datetime, timezone # Import here to avoid top-level pollution if needed
     run_evolution_cycle(1)
