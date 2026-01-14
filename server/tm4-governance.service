@@ -1,6 +1,6 @@
 [Unit]
 Description=TM4 Governance Service (authoritative change control)
-Documentation=https://github.com/your-org/thinking-machine-4
+Documentation=https://github.com/rokorobot/ThinkingMachine-4.0
 After=network.target
 Wants=network.target
 
@@ -16,7 +16,7 @@ ExecStart=/opt/tm4/server/run_tm4_governance.sh
 
 # Security & Reliability
 Restart=always
-RestartSec=2
+RestartSec=10
 TimeoutStartSec=30
 TimeoutStopSec=30
 
