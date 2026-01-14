@@ -137,6 +137,7 @@ def run_evolution_cycle(cycle_id: int):
         except Exception: return "ERROR"
 
     status_data = {
+        "schema_version": "tm4-status-v1",
         "ts_utc": datetime.now(timezone.utc).isoformat(),
         "cycle_id": cycle_id,
         "last_success_ts_utc": datetime.now(timezone.utc).isoformat() if result['winner'] == 'MUTANT' else None, # Simplified
@@ -148,12 +149,18 @@ def run_evolution_cycle(cycle_id: int):
     }
     
     status_path = os.path.join(GENOME_DIR, "status.json")
+    tmp_path = status_path + ".tmp"
     try:
-        with open(status_path, "w") as f:
+        with open(tmp_path, "w") as f:
             json.dump(status_data, f, indent=4)
-        print(f"[STATUS] Written to {status_path}")
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, status_path)
+        print(f"[STATUS] Written to {status_path} (Atomic)")
     except Exception as e:
         print(f"[STATUS] Failed to write status: {e}")
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
 
 if __name__ == "__main__":
     from datetime import datetime, timezone # Import here to avoid top-level pollution if needed

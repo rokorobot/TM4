@@ -14,9 +14,9 @@ WorkingDirectory=/opt/tm4
 ExecStart=/opt/tm4/.venv/bin/uvicorn server.dashboard:app --host 127.0.0.1 --port 8000
 
 # Security & Reliability
-Restart=always
+Restart=on-failure
 RestartSec=10
-TimeoutStopSec=10
+TimeoutStopSec=30
 KillMode=mixed
 
 # Hardening

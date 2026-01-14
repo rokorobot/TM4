@@ -31,9 +31,13 @@ It includes:
 ### 3. Server Dashboard
 **File**: [dashboard.py](dashboard.py)
 A minimal FastAPI application that serves the system status (read from `status.json`) via HTML and JSON.
+- **Configurable**: Supports `TM4_DASH_HOST` and `TM4_DASH_PORT` env vars.
 
 **File**: [tm4-dashboard.service](tm4-dashboard.service)
 Systemd unit to run the dashboard as the read-only `app` user.
+- **Reliability**: `Restart=on-failure`, `TimeoutStopSec=30`.
+
+**Status Contract**: `status.json` is written **atomically** (write-fsync-rename) and includes a `schema_version`.
 
 ### 4. Server Setup Script
 **File**: [setup_server.sh](setup_server.sh)
