@@ -12,6 +12,7 @@ This file defines the `tm4-governance` service. Key features:
 - **User**: Runs as `tm4` user.
 - **ExecStart**: Uses the `run_tm4_governance.sh` wrapper script.
 - **Restart**: Configured to `on-failure`. Normal cycling is handled by the wrapper script.
+- **Shutdown**: `TimeoutStopSec=30`, `KillMode=mixed` to prevent hangs.
 - **Hardening**: `ProtectSystem=strict`, `NoNewPrivileges=true`.
 - **BindPaths**: Maps persistent state directories from `/var/lib/tm4` to the application's expected locations in `/opt/tm4`.
     - `/var/lib/tm4/runs` -> `/opt/tm4/mvp/runs`
