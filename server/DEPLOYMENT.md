@@ -11,7 +11,7 @@ I have prepared the necessary files to deploy Thinking Machine 4.0 as a systemd 
 This file defines the `tm4-governance` service. Key features:
 - **User**: Runs as `tm4` user.
 - **ExecStart**: Uses the `run_tm4_governance.sh` wrapper script.
-- **Restart**: Configured to restart always on failure with a 10s backoff (`RestartSec=10`).
+- **Restart**: Configured to `on-failure`. Normal cycling is handled by the wrapper script.
 - **Hardening**: `ProtectSystem=strict`, `NoNewPrivileges=true`.
 - **BindPaths**: Maps persistent state directories from `/var/lib/tm4` to the application's expected locations in `/opt/tm4`.
     - `/var/lib/tm4/runs` -> `/opt/tm4/mvp/runs`
@@ -22,9 +22,10 @@ This file defines the `tm4-governance` service. Key features:
 **File**: [run_tm4_governance.sh](run_tm4_governance.sh)
 
 This script activates the Python virtual environment and starts the governance loop.
-It includes **Preflight Checks** to verify:
-1. Writability of bind-mounted directories (`mvp/runs`, `Governance`, `mvp/data/genome`).
-2. Existence of `prompts.json` in the genome directory.
+It includes:
+1. **Preflight Checks**: Verifies bind mount writability and genome integrity.
+2. **Daemon Loop**: Runs the autonomy loop continuously with configurable sleep and backoff.
+3. **Signal Handling**: Gracefully stops on SIGTERM/SIGINT.
 
 ### 3. Server Setup Script
 **File**: [setup_server.sh](setup_server.sh)
