@@ -1,0 +1,43 @@
+graph TD
+    subgraph L4_Governance ["L4: Governance (The Law)"]
+        Constitution[Constitution (Policies)]
+        Tokens[Autonomy Tokens]
+        CommitLog[Immutable Commit Log]
+    end
+
+    subgraph L3_Metacognition ["L3: Metacognition (The Conscience)"]
+        TraceLogger[Trace Logger]
+        TraceMiner[Trace Miner]
+    end
+
+    subgraph L2_Cognition ["L2: Cognition (The Mind)"]
+        Orchestrator[L2 Orchestrator]
+        Planner[Recursive Planner]
+        MetaReasoner[Meta-Reasoner (Stopper)]
+    end
+
+    subgraph L1_Execution ["L1: Execution (The Body)"]
+        Tools[Tool Sandbox]
+        Memory[Vector Memory (Chroma)]
+        Knowledge[Knowledge Base (RAG)]
+        Workspace[Shared Workspace]
+    end
+
+    %% Flows
+    Orchestrator -->|Plans| Planner
+    Orchestrator -->|Observes| MetaReasoner
+    Orchestrator -->|Executes| Tools
+    Orchestrator -->|Recurses| Orchestrator
+    
+    Tools -->|Ingests| Knowledge
+    Tools -->|Stores| Memory
+    
+    TraceLogger -->|Logs| Orchestrator
+    TraceMiner -->|Audits| TraceLogger
+    
+    L4_Governance -->|Restricts| Orchestrator
+    L4_Governance -->|Validates| Tools
+    
+    %% Governance Flow
+    Tools -->|Proposes Patch| CommitLog
+    Tokens -->|Authorizes| CommitLog

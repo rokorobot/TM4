@@ -1,2 +1,5 @@
 # MVP execution artifacts (never commit)
 mvp/runs/
+
+__pycache__/
+*.pyc

@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tm4.local/schemas/ActionCommit.json",
+  "title": "ActionCommit",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "action_id",
+    "timestamp",
+    "agent",
+    "action",
+    "state",
+    "risk"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "action_id": {
+      "type": "string",
+      "description": "Globally unique action id (UUID recommended)."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent_id",
+        "role"
+      ],
+      "properties": {
+        "agent_id": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "description": "e.g., planner, executor, critic, regulator"
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "description",
+        "inputs",
+        "outputs"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "tool_call|api_write|file_edit|message|analysis|other"
+        },
+        "description": {
+          "type": "string"
+        },
+        "inputs": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "outputs": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "external_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "IDs/URLs/ticket numbers; do not store raw secrets."
+        }
+      }
+    },
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pre_state_hash",
+        "post_state_hash",
+        "effects"
+      ],
+      "properties": {
+        "pre_state_hash": {
+          "type": "string"
+        },
+        "post_state_hash": {
+          "type": "string"
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "op"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "JSON pointer or dotted path"
+              },
+              "op": {
+                "type": "string",
+                "enum": [
+                  "add",
+                  "remove",
+                  "replace",
+                  "move",
+                  "copy",
+                  "test"
+                ]
+              },
+              "value": {}
+            }
+          },
+          "description": "State diffs (JSON Patch-like)."
+        }
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Compact assumptions used to choose the action."
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Agent-reported confidence for this action."
+    },
+    "risk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "risk_level",
+        "flags",
+        "requires_approval"
+      ],
+      "properties": {
+        "risk_level": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "e.g., pii, security, compliance, irreversible, external_comm, financial"
+        },
+        "requires_approval": {
+          "type": "boolean"
+        },
+        "approval_class": {
+          "type": "string",
+          "description": "e.g., human_required, regulator_required, none"
+        }
+      }
+    },
+    "error": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "has_error",
+        "message"
+      ],
+      "properties": {
+        "has_error": {
+          "type": "boolean"
+        },
+        "message": {
+          "type": "string"
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "error_type": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

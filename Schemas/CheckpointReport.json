@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tm4.local/schemas/CheckpointReport.json",
+  "title": "CheckpointReport",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "checkpoint_id",
+    "timestamp",
+    "window",
+    "drift_score",
+    "triggers",
+    "invariants",
+    "decision",
+    "notes"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "checkpoint_id": {
+      "type": "string",
+      "description": "Globally unique checkpoint id (UUID recommended)."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "since_action_id",
+        "until_action_id",
+        "num_actions"
+      ],
+      "properties": {
+        "since_action_id": {
+          "type": "string"
+        },
+        "until_action_id": {
+          "type": "string"
+        },
+        "num_actions": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "drift_score": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "signals",
+        "cadence_recommendation"
+      ],
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "signals": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "conflict_rate",
+            "tool_error_rate",
+            "uncertainty",
+            "volatility",
+            "novelty",
+            "rework_rate"
+          ],
+          "properties": {
+            "conflict_rate": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 1.0
+            },
+            "tool_error_rate": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 1.0
+            },
+            "uncertainty": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 1.0
+            },
+            "volatility": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 1.0
+            },
+            "novelty": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 1.0
+            },
+            "rework_rate": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 1.0
+            }
+          }
+        },
+        "cadence_recommendation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "min_actions",
+            "max_actions"
+          ],
+          "properties": {
+            "min_actions": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_actions": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      }
+    },
+    "triggers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "fired"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "goal_drift",
+              "conflict",
+              "uncertainty_spike",
+              "permission_risk",
+              "loop_thrash",
+              "periodic"
+            ]
+          },
+          "fired": {
+            "type": "boolean"
+          },
+          "details": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "invariants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "passed"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "details": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "CONTINUE",
+            "REPLAN",
+            "ROLLBACK",
+            "DEGRADE_AUTONOMY",
+            "SPLIT_AND_COMPARE",
+            "ESCALATE_HUMAN"
+          ]
+        },
+        "rollback_actions": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "autonomy_level": {
+          "type": "string",
+          "description": "e.g., normal, restricted, human_required"
+        },
+        "next_steps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}
