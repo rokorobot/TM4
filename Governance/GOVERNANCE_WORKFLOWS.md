@@ -54,11 +54,20 @@ The OPS baseline is frozen to prevent speculative or unauthorized changes.
 ### Enforcement
 The CI system enforces the freeze using `scripts/ci/check_ops_frozen.py`. Any change to protected paths (e.g., `Governance/OPS/`, `tests/ops_*.py`) will fail CI unless an unfreeze action is documented.
 
-### Unfreezing OPS
-To modify a frozen OPS component:
-1. **Document the Reason**: Identify the Incident (INC-*) or Change Request (CR-*) requiring the change.
-2. **Update the Log**: Add a new entry to `Governance/OPS/UNFREEZE_LOG.md` with today's date and the reason.
-3. **Commit Together**: Commit the changes to the protected files and the `UNFREEZE_LOG.md` in the same commit.
+### Unfreezing OPS Legally
+To change OPS legitimately:
+1. **Edit Protected Files**: Modify the files you must in `Governance/OPS/**`.
+2. **Document the Change**: Add an entry to `Governance/OPS/UNFREEZE_LOG.md` in the **same PR/commit**.
+
+**Example Entry:**
+```markdown
+## 2026-01-28 — UNFREEZE (INC-0003)
+Reason: Update control endpoint idempotency contract after bugfix.
+Approved-by: Robert
+Files: CONTROL_ENDPOINT_IDEMPOTENCY.md, OPS/README.md
+```
+
+The freeze lock remains intact; the log is your audit trail. The CI gate and local pre-commit hook will block any OPS changes that lack a corresponding log update.
 
 ---
 

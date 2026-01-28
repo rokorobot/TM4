@@ -1,0 +1,24 @@
+name: TM4 CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  ops-freeze-gate:
+    name: OPS Freeze Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: 0  # Required for git diff to work correctly
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Run OPS Freeze Gate
+        run: python scripts/ci/check_ops_frozen.py
