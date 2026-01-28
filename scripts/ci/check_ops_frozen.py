@@ -28,15 +28,27 @@ OPS_DIR_CANDIDATES = [
 ]
 
 def detect_ops_dir() -> str:
+    # On Windows, os.path.isdir is case-insensitive. 
+    # We need to find the actual casing on disk to match git's output.
+    parent = "Governance"
+    if os.path.isdir(parent):
+        try:
+            actual_names = os.listdir(parent)
+            for c in ["OPS", "Ops", "ops"]:
+                if c in actual_names:
+                    return os.path.join(parent, c)
+        except Exception:
+            pass
+            
     for c in OPS_DIR_CANDIDATES:
         if os.path.isdir(c):
             return c
     return os.path.join("Governance", "OPS")
 
-OPS_DIR_BASE = detect_ops_dir()
+OPS_DIR_BASE = detect_ops_dir().replace('\\', '/')
 LOCK_PATH = os.path.join(OPS_DIR_BASE, "OPS_FREEZE.lock")
-OPS_DIR = OPS_DIR_BASE + os.sep
-UNFREEZE_LOG = os.path.join(OPS_DIR_BASE, "UNFREEZE_LOG.md")
+OPS_DIR = OPS_DIR_BASE + "/"
+UNFREEZE_LOG = (OPS_DIR_BASE + "/UNFREEZE_LOG.md").replace('\\', '/')
 
 
 def run(cmd: List[str]) -> str:
@@ -62,6 +74,7 @@ def main() -> int:
 
     changed = git_changed_files()
     ops_changes = [p for p in changed if p.startswith(OPS_DIR)]
+            
     if not ops_changes:
         print("[OPS-FREEZE] OPS frozen, but no OPS files changed -> OK")
         return 0

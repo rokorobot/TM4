@@ -31,3 +31,8 @@
 ---
 
 <!-- Future entries go below this line -->
+
+## 2026-01-29 — UNFREEZE (OGA-2 Bridge)
+**Reason**: Establish TM4 Autonomy Envelope Specification as normative law.
+**Approved-by**: Robert
+**Files**: AUTONOMY_ENVELOPE.md
