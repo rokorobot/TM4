@@ -1,8 +1,8 @@
-# Governance — Thinking Machine 3.0
+# Governance — Thinking Machine 4.0
 
 > **Authority Level:** Highest (L4 — Governance & Identity)  
 > **Audience:** Project maintainers, reviewers, safety leads  
-> **Purpose:** This directory defines how authority, values, and controlled change operate within Thinking Machine 3.0.
+> **Purpose:** This directory defines how authority, values, and controlled change operate within Thinking Machine 4.0.
 
 The **Governance/** directory encodes *who may decide what*, *how change is approved*, and *how drift or incidents are handled*.
 Governance is a **first-class system component**, not an afterthought.
@@ -54,6 +54,7 @@ Governance exists to preserve:
  │   ├── AUDIT_LOGGING_FAILURES.md
  │   ├── CLOCK_SKEW_AND_UTC.md
  │   └── SIGNAL_HANDLING_WINDOWS_VS_LINUX.md
+ ├── GOVERNANCE_WORKFLOWS.md        # Operational procedures (NEW)
  └── Incident_Reports/
      └── README.md
 
@@ -123,6 +124,17 @@ Provides:
 - timestamps, rationale, and authority
 
 Governance without memory is not governance.
+
+---
+
+### GOVERNANCE_WORKFLOWS.md
+Defines:
+- procedures for control plane operations
+- OPS verification steps
+- freeze discipline enforcement
+- incident reporting flow
+
+This is the **operational manual** for governance.
 
 ---
 
