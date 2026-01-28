@@ -21,10 +21,22 @@ import sys
 from typing import List
 
 
-REPO_ROOT = os.getcwd()
-LOCK_PATH = os.path.join("Governance", "OPS", "OPS_FREEZE.lock")
-OPS_DIR = os.path.join("Governance", "OPS") + os.sep
-UNFREEZE_LOG = os.path.join("Governance", "OPS", "UNFREEZE_LOG.md")
+OPS_DIR_CANDIDATES = [
+    os.path.join("Governance", "OPS"),
+    os.path.join("Governance", "Ops"),
+    os.path.join("Governance", "ops"),
+]
+
+def detect_ops_dir() -> str:
+    for c in OPS_DIR_CANDIDATES:
+        if os.path.isdir(c):
+            return c
+    return os.path.join("Governance", "OPS")
+
+OPS_DIR_BASE = detect_ops_dir()
+LOCK_PATH = os.path.join(OPS_DIR_BASE, "OPS_FREEZE.lock")
+OPS_DIR = OPS_DIR_BASE + os.sep
+UNFREEZE_LOG = os.path.join(OPS_DIR_BASE, "UNFREEZE_LOG.md")
 
 
 def run(cmd: List[str]) -> str:
