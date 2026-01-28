@@ -1,5 +1,7 @@
 # MVP execution artifacts (never commit)
 mvp/runs/
+mvp/data/genome/status.json
+mvp/data/genome/status_history/
 
 __pycache__/
 *.pyc

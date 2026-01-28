@@ -4,7 +4,8 @@ import datetime
 import random
 import hashlib
 import copy
-from typing import List, Dict, Any, Tuple, Optional
+import os
+from typing import List, Dict, Any, Tuple, Optional, Protocol
 
 # --- Helper Functions ---
 
@@ -12,7 +13,19 @@ def compute_state_hash(state: Dict[str, Any]) -> str:
     """Computes SHA256 hash of the state dictionary."""
     return hashlib.sha256(json.dumps(state, sort_keys=True).encode()).hexdigest()
 
-# --- Mock L2/L3 Components ---
+# --- Protocols ---
+
+class L2Agent(Protocol):
+    def propose_action(self, shared_state: Dict[str, Any], objective: Dict[str, Any], policy: Dict[str, Any]) -> Dict[str, Any]:
+        ...
+
+class L3Regulator(Protocol):
+    def run_checkpoint(self, shared_state: Dict[str, Any], commits: List[Dict[str, Any]], 
+                       objective: Dict[str, Any], policy: Dict[str, Any], 
+                       drift: Dict[str, Any], triggers: List[Dict[str, Any]]) -> Dict[str, Any]:
+        ...
+
+# --- Mock L2/L3 Components (Default Implementations) ---
 
 class MockL2Agent:
     def propose_action(self, shared_state: Dict[str, Any], objective: Dict[str, Any], policy: Dict[str, Any]) -> Dict[str, Any]:
@@ -105,7 +118,7 @@ class MockL3Regulator:
 # --- Checkpoint Runner ---
 
 class CheckpointRunner:
-    def __init__(self):
+    def __init__(self, l2_agent: Optional[L2Agent] = None, l3_regulator: Optional[L3Regulator] = None):
         self.shared_state = {"status": "initialized", "data": {}}
         self.state_history = [] # List of (hash, state_copy)
         self._record_state_snapshot()
@@ -120,8 +133,113 @@ class CheckpointRunner:
         self.K = 20
         self.CRITICAL_THRESHOLD = 0.8
         
-        self.l2_agent = MockL2Agent()
-        self.l3_regulator = MockL3Regulator()
+        self.l2_agent = l2_agent if l2_agent else MockL2Agent()
+        self.l3_regulator = l3_regulator if l3_regulator else MockL3Regulator()
+        
+        self.status_file = os.getenv("TM4_STATUS_FILE", "mvp/data/genome/status.json")
+        
+        # Operator-Critical State Tracking
+        self.consecutive_failures = 0
+        self.last_error_summary = None
+        self.last_error_ts_utc = None
+        self.last_ok_ts_utc = None
+        self.last_run_path = None
+        self.violations = []
+        self.warnings = []
+        self.start_time = datetime.datetime.now(datetime.timezone.utc)
+
+    def _write_status(self, step, decision=None, error=None):
+        """Writes the current status to status.json atomically, maintains history, and logs alerts."""
+        
+        # Update tracking based on current status
+        now = datetime.datetime.now(datetime.timezone.utc)
+        now_iso = now.isoformat()
+        
+        if error:
+            self.consecutive_failures += 1
+            self.last_error_summary = str(error)
+            self.last_error_ts_utc = now_iso
+        else:
+            self.consecutive_failures = 0
+            self.last_ok_ts_utc = now_iso
+            
+        # Determine recommended action
+        rec_action = "Monitor"
+        if self.consecutive_failures > 3:
+            rec_action = "Investigate: High Failure Rate"
+        elif decision and decision.get("type") == "ROLLBACK":
+            rec_action = "Verify Rollback Stability"
+            
+        # Alerts
+        if self.consecutive_failures > 0:
+            print(f"ALERT severity=high reason=consecutive_failures value={self.consecutive_failures} cycle_id={step}")
+        if decision and decision.get("type") in ["ROLLBACK", "HALT"]:
+             print(f"ALERT severity=high reason=decision_type value={decision.get('type')} cycle_id={step}")
+        if self.violations:
+             print(f"ALERT severity=medium reason=violations_count value={len(self.violations)} cycle_id={step}")
+
+        status = {
+            "status_version": 1,
+            "ts_utc": now_iso,
+            "cycle_id": step,
+            "consecutive_failures": self.consecutive_failures,
+            "last_error_summary": self.last_error_summary,
+            "last_error_ts_utc": self.last_error_ts_utc,
+            "last_ok_ts_utc": self.last_ok_ts_utc,
+            "last_run_path": self.last_run_path,
+            "genome_hash": compute_state_hash(self.shared_state),
+            "policy_config_hash": hashlib.sha256(json.dumps(self.policy, sort_keys=True).encode()).hexdigest(),
+            "latest_decision": decision,
+            "violations": self.violations,
+            "warnings": self.warnings,
+            "recommended_operator_action": rec_action,
+            "metrics": {
+                "commit_count": len(self.commit_log),
+                "checkpoint_count": len(self.checkpoint_log),
+                "step_count": step,
+                "uptime_s": (now - self.start_time).total_seconds()
+            }
+        }
+        
+        # 1. Atomic Write to status.json
+        temp_file = self.status_file + ".tmp"
+        try:
+            os.makedirs(os.path.dirname(self.status_file), exist_ok=True)
+            with open(temp_file, "w") as f:
+                json.dump(status, f, indent=2)
+                f.flush()
+                os.fsync(f.fileno()) # Ensure write to disk
+            os.replace(temp_file, self.status_file) # Atomic rename
+        except Exception as e:
+            print(f"[Runner] Failed to write status file: {e}")
+            
+        # 2. History Rotation
+        try:
+            history_dir = os.path.join(os.path.dirname(self.status_file), "status_history")
+            os.makedirs(history_dir, exist_ok=True)
+            
+            stamp = now.strftime("%Y%m%dT%H%M%SZ")
+            hist_filename = f"status_{stamp}_cycle-{step:04d}.json"
+            hist_path = os.path.join(history_dir, hist_filename)
+            
+            with open(hist_path, "w") as f:
+                json.dump(status, f, indent=2)
+                
+            # Prune (Keep last 200)
+            MAX_HISTORY = 200
+            files = sorted(
+                [os.path.join(history_dir, f) for f in os.listdir(history_dir) if f.startswith("status_") and f.endswith(".json")],
+                key=os.path.getmtime
+            )
+            
+            for f in files[:-MAX_HISTORY]:
+                try:
+                    os.remove(f)
+                except OSError:
+                    pass
+                    
+        except Exception as e:
+             print(f"[Runner] Failed to write history: {e}")
 
     def _record_state_snapshot(self):
         """Records the current state and its hash to history."""
@@ -143,6 +261,7 @@ class CheckpointRunner:
                 if not approved:
                     # print("Action Denied.")
                     step += 1
+                    self._write_status(step)
                     continue
                 # print("Action Approved.")
 
@@ -152,7 +271,10 @@ class CheckpointRunner:
             # 4) Emit ActionCommit
             commit = self._build_action_commit(proposal, result, self.shared_state)
             self.commit_log.append(commit)
-            # print(f"Commit logged: {commit['action_id']}")
+            print(f"Commit logged: {commit['action_id']}")
+            print(f"  Pre-Hash: {commit['state']['pre_state_hash'][:8]}...")
+            print(f"  Post-Hash: {commit['state']['post_state_hash'][:8]}...")
+            print(f"  Effects: {len(commit['state']['effects'])}")
 
             # 5) Update shared_state
             updated_state, conflict_info = self._apply_commit(self.shared_state, commit)
@@ -197,7 +319,10 @@ class CheckpointRunner:
                 self.checkpoint_log.append(report)
                 self.last_checkpoint_index = len(self.commit_log) - 1
                 
-                # print(f"Checkpoint Decision: {report['decision']['type']}")
+                print(f"Checkpoint Report Generated: ID={report['checkpoint_id']}")
+                print(f"  Triggers: {[t['type'] for t in report['triggers'] if t['fired']]}")
+                print(f"  Invariants: {[i['name'] for i in report['invariants'] if not i['passed']]}") # Print failed ones
+                print(f"  Decision: {report['decision']['type']}")
 
                 # 9) Enforce checkpoint decision
                 self._enforce_decision(report)
@@ -205,6 +330,10 @@ class CheckpointRunner:
                 # 10) Adapt cadence
                 self.base_interval = self._cadence_from_drift(drift["value"])
                 # print(f"New Base Interval: {self.base_interval}")
+                
+                self._write_status(step, decision=report["decision"])
+            else:
+                self._write_status(step)
 
             step += 1
             

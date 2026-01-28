@@ -87,7 +87,16 @@ def run(spec: RunSpec, base_runs_dir: str = "runs") -> RunResult:
 
         # Cache Check
         cache = RequestCache()
-        cached_response = cache.get(spec.model, [m.__dict__ if hasattr(m, '__dict__') else m for m in spec.messages])
+        # Extract genome hash from tags if present to ensure cache isolation between baseline and mutant
+        extra_cache_data = {}
+        if "genome_hash" in spec.tags:
+            extra_cache_data["genome_hash"] = spec.tags["genome_hash"]
+            
+        cached_response = cache.get(
+            spec.model, 
+            [m.__dict__ if hasattr(m, '__dict__') else m for m in spec.messages],
+            extra_data=extra_cache_data
+        )
         
         if cached_response:
              output = cached_response
@@ -98,7 +107,12 @@ def run(spec: RunSpec, base_runs_dir: str = "runs") -> RunResult:
                 messages=spec.messages,
                 timeout_s=spec.timeout_s,
              )
-             cache.set(spec.model, [m.__dict__ if hasattr(m, '__dict__') else m for m in spec.messages], output)
+             cache.set(
+                spec.model, 
+                [m.__dict__ if hasattr(m, '__dict__') else m for m in spec.messages], 
+                output,
+                extra_data=extra_cache_data
+             )
 
         timing_ms = int((time.perf_counter() - t0) * 1000)
 

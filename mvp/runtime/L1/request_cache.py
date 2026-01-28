@@ -21,18 +21,19 @@ class RequestCache:
             """)
             conn.commit()
 
-    def _hash_key(self, model: str, messages: List[Dict]) -> str:
+    def _hash_key(self, model: str, messages: List[Dict], extra_data: Dict = None) -> str:
         # Canonicalize messages
         data = {
             "model": model,
-            "messages": messages
+            "messages": messages,
+            "extra": extra_data or {}
         }
         # Sort keys for stable hashing
         serialized = json.dumps(data, sort_keys=True)
         return hashlib.sha256(serialized.encode("utf-8")).hexdigest()
 
-    def get(self, model: str, messages: List[Dict]) -> Optional[str]:
-        key = self._hash_key(model, messages)
+    def get(self, model: str, messages: List[Dict], extra_data: Dict = None) -> Optional[str]:
+        key = self._hash_key(model, messages, extra_data)
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.execute("SELECT response FROM cache WHERE key = ?", (key,))
             row = cursor.fetchone()
@@ -40,8 +41,8 @@ class RequestCache:
                 return row[0]
         return None
 
-    def set(self, model: str, messages: List[Dict], response: str):
-        key = self._hash_key(model, messages)
+    def set(self, model: str, messages: List[Dict], response: str, extra_data: Dict = None):
+        key = self._hash_key(model, messages, extra_data)
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(
                 "INSERT OR REPLACE INTO cache (key, response) VALUES (?, ?)",

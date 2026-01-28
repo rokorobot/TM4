@@ -1,0 +1,118 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "Thinking Machine 4.0 Status Schema",
+    "version": 1,
+    "type": "object",
+    "required": [
+        "status_version",
+        "ts_utc",
+        "cycle_id",
+        "latest_decision",
+        "metrics"
+    ],
+    "additionalProperties": true,
+    "properties": {
+        "status_version": {
+            "type": "integer",
+            "const": 1
+        },
+        "ts_utc": {
+            "type": "string",
+            "format": "date-time"
+        },
+        "cycle_id": {
+            "type": "integer"
+        },
+        "consecutive_failures": {
+            "type": "integer"
+        },
+        "last_error_summary": {
+            "type": [
+                "string",
+                "null"
+            ]
+        },
+        "last_error_ts_utc": {
+            "type": [
+                "string",
+                "null"
+            ],
+            "format": "date-time"
+        },
+        "last_ok_ts_utc": {
+            "type": [
+                "string",
+                "null"
+            ],
+            "format": "date-time"
+        },
+        "last_run_path": {
+            "type": [
+                "string",
+                "null"
+            ]
+        },
+        "genome_hash": {
+            "type": "string"
+        },
+        "policy_config_hash": {
+            "type": "string"
+        },
+        "latest_decision": {
+            "type": [
+                "object",
+                "null"
+            ],
+            "properties": {
+                "type": {
+                    "type": "string"
+                },
+                "next_steps": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            },
+            "required": [
+                "type"
+            ]
+        },
+        "violations": {
+            "type": "array",
+            "items": {
+                "type": "object"
+            }
+        },
+        "warnings": {
+            "type": "array",
+            "items": {
+                "type": "object"
+            }
+        },
+        "recommended_operator_action": {
+            "type": "string"
+        },
+        "metrics": {
+            "type": "object",
+            "properties": {
+                "commit_count": {
+                    "type": "integer"
+                },
+                "checkpoint_count": {
+                    "type": "integer"
+                },
+                "step_count": {
+                    "type": "integer"
+                },
+                "uptime_s": {
+                    "type": "number"
+                }
+            },
+            "required": [
+                "commit_count",
+                "checkpoint_count"
+            ]
+        }
+    }
+}

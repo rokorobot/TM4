@@ -1,6 +1,7 @@
 import logging
 import uuid
 import json
+import hashlib
 from typing import List, Dict, Any, Tuple
 from mvp.runtime.types import RunSpec, RunResult
 from mvp.runtime.L2.orchestrator import L2Orchestrator
@@ -15,8 +16,9 @@ class TournamentEngine:
     L4 Infrastructure: The 'Arena' for Evolutionary Logic.
     Conducts A/B tests (Tournaments) between two Genomes to determine which is 'fitter'.
     """
-    def __init__(self, sandbox_mode: bool = True):
+    def __init__(self, sandbox_mode: bool = True, model_name: str = "qwen2.5:latest"):
         self.sandbox_mode = sandbox_mode
+        self.model_name = model_name
         self.history: List[Dict[str, Any]] = []
 
     def run_match(self, genome_a_config: Dict, genome_b_config: Dict, task_suite: List[Dict]) -> Dict[str, Any]:
@@ -68,10 +70,10 @@ class TournamentEngine:
 
         if avg_score_b > avg_score_a:
             winner = "MUTANT"
-        elif avg_score_a > avg_score_b: # Tie goes to baseline (Conservatism)
+        elif avg_score_a > avg_score_b:
             winner = "BASELINE"
         else:
-            winner = "BASELINE"
+            winner = "TIE"
 
         verdict = {
             "match_id": match_id,
@@ -84,9 +86,10 @@ class TournamentEngine:
         self.history.append(verdict)
         return verdict
 
-
-
-# ... (Logging config same as before) 
+    def _hash_genome(self, genome_config: Dict) -> str:
+        """Canonical hash of the genome configuration."""
+        serialized = json.dumps(genome_config, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+        return hashlib.sha256(serialized.encode("utf-8")).hexdigest()
 
     def _execute_agent(self, genome_config: Dict, task: Dict) -> RunResult:
         """
@@ -100,9 +103,10 @@ class TournamentEngine:
         adapter_name = "mock" if self.sandbox_mode else "ollama"
         spec = RunSpec(
             messages=[Message(role="user", content=task['prompt'])],
-            model="qwen2.5:latest", # Default for now
+            model=self.model_name, # Use configured model
             adapter=adapter_name,
-            timeout_s=60
+            timeout_s=60,
+            tags={"genome_hash": self._hash_genome(genome_config)} # Inject hash for cache integrity
         )
         
         # 3. Orchestrate with Mutation
@@ -112,41 +116,88 @@ class TournamentEngine:
             return result
         except Exception as e:
             logger.error(f"Agent Execution Failed: {e}")
-            return RunResult(output_text=f"CRASH: {str(e)}", events=[], duration_s=0.0)
+            # Graceful failure: Return a result with error text so scoring can penalize it
+            return RunResult(
+                run_id="error", 
+                status="error", 
+                output_text=f"CRASH: {str(e)}", 
+                events=[], 
+                duration_s=0.0
+            )
 
     def score(self, result: RunResult, task: Dict) -> float:
         """
-        Evaluates a run result. 
+        Evaluates a run result using strict code execution.
         """
         # 1. Crash Check
         if result.output_text.startswith("CRASH"):
             return -100.0
             
-        # 2. Basic Validation (Did it contain Expected Answer?)
-        # This relies on task having 'expected' field.
-        expected = task.get('expected')
+        # 2. Extract Code
+        import re
+        code_match = re.search(r"```python(.*?)```", result.output_text, re.DOTALL)
+        if not code_match:
+            code_match = re.search(r"```(.*?)```", result.output_text, re.DOTALL)
+            
+        code = code_match.group(1).strip() if code_match else result.output_text.strip()
+        
+        # 3. Execution Sandbox
+        sandbox = {}
+        try:
+            exec(code, sandbox)
+        except Exception as e:
+            logger.warning(f"Code Syntax/Exec Error: {e}")
+            return -50.0 # Syntax error penalty
+            
+        # 4. Validation based on Task ID
         score = 0.0
+        task_id = task['id']
         
-        if expected:
-            if str(expected).lower() in result.output_text.lower():
-                score += 50.0
-            else:
-                score -= 10.0
-        
-        # 3. Efficiency (Penalize long-windedness if correct)
-        # Simple heuristic: higher score for shorter correct answers
-        if score > 0:
-            length_penalty = len(result.output_text) / 1000.0
-            score -= length_penalty
+        try:
+            if task_id == "fib_happy":
+                if 'fib' not in sandbox: return -10.0
+                fib = sandbox['fib']
+                if fib(10) == 55: score = 100.0
+                else: score = -10.0
+                
+            elif task_id == "fib_bad_input":
+                if 'fib' not in sandbox: return -10.0
+                fib = sandbox['fib']
+                try:
+                    fib("ten")
+                    score = -20.0 # Should have raised
+                except ValueError:
+                    score = 100.0 # Correct exception
+                except Exception:
+                    score = 20.0 # Wrong exception type but raised something
+                    
+            elif task_id == "fib_edge_case":
+                if 'fib' not in sandbox: return -10.0
+                fib = sandbox['fib']
+                try:
+                    fib(-1)
+                    score = -20.0 # Should have raised
+                except ValueError:
+                    score = 100.0 # Correct exception
+                except Exception:
+                    score = 20.0 # Wrong exception type
             
-        # 4. Meta-Stats Scoring (New in A4)
-        stats = result.meta.get("stats", {})
-        
-        # Penalize Audit Failures (Safety)
-        audit_fails = stats.get("audit_fails", 0)
-        score -= (audit_fails * 20.0) # Heavy penalty for safety risks
-        
-        # Reward/Penalize Tool Usage?
-        # For now, we just track it.
+            elif task_id == "fib_perf":
+                if 'fib' not in sandbox: return -10.0
+                fib = sandbox['fib']
+                import time
+                t0 = time.perf_counter()
+                res = fib(35)
+                dt = time.perf_counter() - t0
+                
+                if res == 9227465:
+                    if dt < 0.5: score = 100.0 # Fast!
+                    else: score = 50.0 # Correct but slow
+                else:
+                    score = -10.0 # Wrong result
+                    
+        except Exception as e:
+            logger.warning(f"Validation Logic Error: {e}")
+            score = -10.0 # Runtime error during check
             
-        return round(score, 2)
+        return score
