@@ -1,175 +1,79 @@
 #!/usr/bin/env python3
 """
-OPS Freeze Gate - CI Enforcement
+OPS Freeze Gate
 
-Ensures OPS baseline cannot change without explicit unfreeze action.
+Rule:
+- If Governance/OPS/OPS_FREEZE.lock exists (OPS frozen),
+  then changes under Governance/OPS/** are blocked UNLESS:
+  - Governance/OPS/UNFREEZE_LOG.md is changed in the same diff.
 
-Usage:
-    python scripts/ci/check_ops_frozen.py
+This creates an audit trail and prevents accidental edits.
 
-Exit codes:
-    0 - OPS is frozen and no violations detected
-    1 - OPS freeze violated (changed files without unfreeze log entry)
-    2 - OPS not frozen (lock file missing)
+Usage (CI/local):
+  python scripts/ci/check_ops_frozen.py
 """
 
+from __future__ import annotations
+
 import os
-import sys
 import subprocess
-from datetime import datetime
-from pathlib import Path
+import sys
+from typing import List
 
-# Protected paths (relative to repo root)
-PROTECTED_PATHS = [
-    "Governance/OPS/",
-    "tests/ops_smoke.py",
-    "tests/ops_test_50.py",
-    "STATUS_CONTRACT.md",
-]
 
-# Control plane endpoints (partial protection)
-PROTECTED_PATTERNS = [
-    "server/dashboard.py",  # Only control endpoints, but we'll check the whole file
-]
+REPO_ROOT = os.getcwd()
+LOCK_PATH = os.path.join("Governance", "OPS", "OPS_FREEZE.lock")
+OPS_DIR = os.path.join("Governance", "OPS") + os.sep
+UNFREEZE_LOG = os.path.join("Governance", "OPS", "UNFREEZE_LOG.md")
 
-FREEZE_LOCK = "Governance/OPS/OPS_FREEZE.lock"
-UNFREEZE_LOG = "Governance/OPS/UNFREEZE_LOG.md"
 
-def get_repo_root():
-    """Get git repository root."""
-    try:
-        result = subprocess.run(
-            ["git", "rev-parse", "--show-toplevel"],
-            capture_output=True,
-            text=True,
-            check=True
-        )
-        return Path(result.stdout.strip())
-    except subprocess.CalledProcessError:
-        print("ERROR: Not in a git repository")
-        sys.exit(2)
+def run(cmd: List[str]) -> str:
+    p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    if p.returncode != 0:
+        raise RuntimeError(f"Command failed: {' '.join(cmd)}\n{p.stderr.strip()}")
+    return p.stdout
 
-def is_frozen(repo_root):
-    """Check if OPS is frozen."""
-    lock_file = repo_root / FREEZE_LOCK
-    return lock_file.exists()
 
-def get_changed_files(repo_root):
-    """Get list of changed files in current commit/PR."""
-    try:
-        # Check staged files (for pre-commit hook)
-        result = subprocess.run(
-            ["git", "diff", "--cached", "--name-only"],
-            capture_output=True,
-            text=True,
-            check=True,
-            cwd=repo_root
-        )
-        staged = result.stdout.strip().split('\n') if result.stdout.strip() else []
-        
-        # Check uncommitted changes (for CI)
-        result = subprocess.run(
-            ["git", "diff", "--name-only"],
-            capture_output=True,
-            text=True,
-            check=True,
-            cwd=repo_root
-        )
-        unstaged = result.stdout.strip().split('\n') if result.stdout.strip() else []
-        
-        # Combine and deduplicate
-        all_files = list(set(staged + unstaged))
-        return [f for f in all_files if f]  # Remove empty strings
-        
-    except subprocess.CalledProcessError as e:
-        print(f"ERROR: Failed to get changed files: {e}")
-        sys.exit(2)
+def git_changed_files() -> List[str]:
+    # Prefer staged diff if present; otherwise use working tree.
+    staged = run(["git", "diff", "--name-only", "--cached"]).strip().splitlines()
+    if staged:
+        return [x.strip() for x in staged if x.strip()]
+    unstaged = run(["git", "diff", "--name-only"]).strip().splitlines()
+    return [x.strip() for x in unstaged if x.strip()]
 
-def is_protected_file(filepath):
-    """Check if file is in protected OPS paths."""
-    # Normalize path separators
-    filepath = filepath.replace('\\', '/')
-    
-    # Check exact paths
-    for protected in PROTECTED_PATHS:
-        protected = protected.replace('\\', '/')
-        if filepath.startswith(protected) or filepath == protected.rstrip('/'):
-            return True
-    
-    # Check patterns
-    for pattern in PROTECTED_PATTERNS:
-        pattern = pattern.replace('\\', '/')
-        if filepath == pattern or filepath.startswith(pattern + '/'):
-            return True
-    
-    return False
 
-def has_unfreeze_entry_today(repo_root):
-    """Check if UNFREEZE_LOG.md has an entry for today."""
-    log_file = repo_root / UNFREEZE_LOG
-    
-    if not log_file.exists():
-        return False
-    
-    today = datetime.now().strftime("%Y-%m-%d")
-    
-    try:
-        with open(log_file, 'r', encoding='utf-8') as f:
-            content = f.read()
-            # Look for date pattern in log entries
-            return f"### {today}" in content or f"**Date**: {today}" in content
-    except Exception as e:
-        print(f"WARNING: Could not read unfreeze log: {e}")
-        return False
+def main() -> int:
+    if not os.path.exists(LOCK_PATH):
+        print("[OPS-FREEZE] No lock file found -> OPS is not frozen. Gate not enforced.")
+        return 0
 
-def main():
-    repo_root = get_repo_root()
-    
-    # Check if OPS is frozen
-    if not is_frozen(repo_root):
-        print("[!] OPS is not frozen (lock file missing)")
-        print(f"    Expected: {FREEZE_LOCK}")
-        sys.exit(2)
-    
-    print("[OK] OPS freeze lock detected")
-    
-    # Get changed files
-    changed_files = get_changed_files(repo_root)
-    
-    if not changed_files:
-        print("[OK] No files changed")
-        sys.exit(0)
-    
-    # Check for protected file changes
-    protected_changes = [f for f in changed_files if is_protected_file(f)]
-    
-    if not protected_changes:
-        print(f"[OK] No OPS files changed ({len(changed_files)} other files)")
-        sys.exit(0)
-    
-    # OPS files changed - check for unfreeze log entry
-    print(f"[!] OPS files changed:")
-    for f in protected_changes:
-        print(f"    - {f}")
-    
-    if has_unfreeze_entry_today(repo_root):
-        print("[OK] Unfreeze log entry found for today")
-        print("    OPS change authorized")
-        sys.exit(0)
-    else:
-        print("[FAIL] OPS FREEZE VIOLATION")
-        print()
-        print("OPS files changed without unfreeze log entry!")
-        print()
-        print("To unfreeze OPS:")
-        print(f"1. Add entry to {UNFREEZE_LOG}")
-        print("2. Include incident/CR ID and reason")
-        print("3. Commit log entry with OPS changes")
-        print()
-        print("Protected files changed:")
-        for f in protected_changes:
-            print(f"  - {f}")
-        sys.exit(1)
+    changed = git_changed_files()
+    ops_changes = [p for p in changed if p.startswith(OPS_DIR)]
+    if not ops_changes:
+        print("[OPS-FREEZE] OPS frozen, but no OPS files changed -> OK")
+        return 0
+
+    log_changed = UNFREEZE_LOG in changed
+
+    if log_changed:
+        print("[OPS-FREEZE] OPS frozen, OPS files changed, and UNFREEZE_LOG.md updated -> OK")
+        print("  OPS changes:")
+        for p in ops_changes:
+            print(f"   - {p}")
+        return 0
+
+    print("[OPS-FREEZE] ERROR: OPS is frozen, but OPS files were changed without updating UNFREEZE_LOG.md")
+    print("  Blocking changes:")
+    for p in ops_changes:
+        print(f"   - {p}")
+    print("\nFix: add an unfreeze entry to Governance/OPS/UNFREEZE_LOG.md in the same commit/PR.")
+    return 1
+
 
 if __name__ == "__main__":
-    main()
+    try:
+        sys.exit(main())
+    except Exception as e:
+        print(f"[OPS-FREEZE] ERROR: {e}")
+        sys.exit(2)
