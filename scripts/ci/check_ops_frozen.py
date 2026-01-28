@@ -127,37 +127,37 @@ def main():
     
     # Check if OPS is frozen
     if not is_frozen(repo_root):
-        print("⚠️  OPS is not frozen (lock file missing)")
-        print(f"   Expected: {FREEZE_LOCK}")
+        print("[!] OPS is not frozen (lock file missing)")
+        print(f"    Expected: {FREEZE_LOCK}")
         sys.exit(2)
     
-    print("✅ OPS freeze lock detected")
+    print("[OK] OPS freeze lock detected")
     
     # Get changed files
     changed_files = get_changed_files(repo_root)
     
     if not changed_files:
-        print("✅ No files changed")
+        print("[OK] No files changed")
         sys.exit(0)
     
     # Check for protected file changes
     protected_changes = [f for f in changed_files if is_protected_file(f)]
     
     if not protected_changes:
-        print(f"✅ No OPS files changed ({len(changed_files)} other files)")
+        print(f"[OK] No OPS files changed ({len(changed_files)} other files)")
         sys.exit(0)
     
     # OPS files changed - check for unfreeze log entry
-    print(f"⚠️  OPS files changed:")
+    print(f"[!] OPS files changed:")
     for f in protected_changes:
-        print(f"   - {f}")
+        print(f"    - {f}")
     
     if has_unfreeze_entry_today(repo_root):
-        print("✅ Unfreeze log entry found for today")
-        print("   OPS change authorized")
+        print("[OK] Unfreeze log entry found for today")
+        print("    OPS change authorized")
         sys.exit(0)
     else:
-        print("❌ OPS FREEZE VIOLATION")
+        print("[FAIL] OPS FREEZE VIOLATION")
         print()
         print("OPS files changed without unfreeze log entry!")
         print()

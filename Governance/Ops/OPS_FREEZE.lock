@@ -1,0 +1,35 @@
+# OPS Freeze Lock
+
+**Status**: FROZEN  
+**Frozen At**: 2026-01-28T23:38:00+01:00  
+**Frozen By**: OGA-1 Milestone Achievement  
+**Baseline Commit**: c5c30fe
+
+## What This Means
+
+OPS is now **immutable by default**. Changes require:
+
+1. A documented incident or change request
+2. An entry in `UNFREEZE_LOG.md`
+3. Explicit unfreeze action
+
+## Protected Paths
+
+- `Governance/OPS/**`
+- `tests/ops_smoke.py`
+- `tests/ops_test_50.py`
+- `server/dashboard.py` (control endpoints only)
+- `STATUS_CONTRACT.md`
+
+## To Unfreeze
+
+Only unfreeze for:
+- **Incidents** (INC-YYYY-MM-DD-*)
+- **Change Requests** (CR-YYYY-MM-DD-*)
+- **Security Fixes** (SEC-YYYY-MM-DD-*)
+
+Add entry to `UNFREEZE_LOG.md` in the same commit.
+
+## Enforcement
+
+CI will fail if OPS files change without corresponding unfreeze log entry.
