@@ -201,15 +201,24 @@ class CheckpointRunner:
         if self.violations:
              print(f"ALERT severity=medium reason=violations_count value={len(self.violations)} cycle_id={step}")
 
+        # Load existing status to preserve control fields
+        existing_status = {}
+        if os.path.exists(self.status_file):
+            try:
+                with open(self.status_file, "r") as f:
+                    existing_status = json.load(f)
+            except Exception:
+                pass
+
         status = {
             "status_version": 1,
             "ts_utc": now_iso,
             "cycle_id": step,
-            "operator_intent": self.last_intent, # Deprecated but kept for compat
-            "control_state": self.control_state,
-            "last_intent": self.last_intent,
-            "last_intent_nonce": self.last_intent_nonce,
-            "last_intent_applied_at_utc": self.last_intent_applied_at_utc,
+            "operator_intent": existing_status.get("last_intent"),  # Deprecated but kept for compat
+            "control_state": existing_status.get("control_state", "RUNNING"),  # Control endpoint owns this
+            "last_intent": existing_status.get("last_intent"),  # Control endpoint owns this
+            "last_intent_nonce": existing_status.get("last_intent_nonce"),  # Control endpoint owns this
+            "last_intent_applied_at_utc": existing_status.get("last_intent_applied_at_utc"),  # Control endpoint owns this
             "consecutive_failures": self.consecutive_failures,
             "last_error_summary": self.last_error_summary,
             "last_error_ts_utc": self.last_error_ts_utc,
@@ -277,38 +286,25 @@ class CheckpointRunner:
     def run_loop(self, max_steps=50):
         step = 0
         while step < max_steps:
-            # 0) Check Operator Control
-            if os.path.exists(self.control_file):
+            # 0) HARD GATE: Check control state BEFORE any work
+            # Load current status to get control state (control endpoint owns this)
+            if os.path.exists(self.status_file):
                 try:
-                    with open(self.control_file, "r") as f:
-                        control = json.load(f)
-                        intent = control.get("intent")
-                        nonce = control.get("nonce")
-                        
-                        # Idempotency check
-                        if nonce != self.last_intent_nonce:
-                            self.last_intent = intent
-                            self.last_intent_nonce = nonce
-                            self.last_intent_applied_at_utc = datetime.datetime.now(datetime.timezone.utc).isoformat()
-                            
-                            # Apply Intent
-                            if intent == "PAUSE":
-                                self.control_state = "PAUSED"
-                            elif intent == "HALT":
-                                self.control_state = "HALTED"
-                            elif intent == "RESUME":
-                                self.control_state = "RUNNING"
-                                
+                    with open(self.status_file, "r") as f:
+                        current_status = json.load(f)
+                        control_state = current_status.get("control_state", "RUNNING")
                 except Exception:
-                    pass
+                    control_state = "RUNNING"
+            else:
+                control_state = "RUNNING"
             
-            if self.control_state == "PAUSED":
-                if step % 10 == 0: # Log occasionally
+            # If not RUNNING, do absolutely nothing
+            if control_state == "PAUSED":
+                if step % 10 == 0:  # Log occasionally
                     print(f"System PAUSED by operator. Cycle {step}")
-                self._write_status(step)
-                time.sleep(1) # Safe idle
+                time.sleep(1)  # Safe idle
                 continue
-            elif self.control_state == "HALTED":
+            elif control_state == "HALTED":
                 print(f"System HALTED by operator. Cycle {step}")
                 # Write final status with HALT decision
                 final_decision = {"type": "HALT", "autonomy_level": "low", "next_steps": ["manual restart required"]}

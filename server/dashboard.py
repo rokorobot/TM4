@@ -53,6 +53,31 @@ async def control_action(action: str):
             os.fsync(f.fileno())
         os.replace(temp_file, CONTROL_FILE)
         
+        # Immediately publish control state to status.json (operator observability)
+        try:
+            # Load existing status
+            if os.path.exists(STATUS_FILE):
+                with open(STATUS_FILE, "r") as f:
+                    status = json.load(f)
+            else:
+                status = {}
+            
+            # Update ONLY control fields (runner owns the rest)
+            status["control_state"] = "PAUSED" if intent == "PAUSE" else ("HALTED" if intent == "HALT" else "RUNNING")
+            status["last_intent"] = intent
+            status["last_intent_nonce"] = nonce
+            status["last_intent_applied_at_utc"] = now_iso
+            
+            # Atomic write
+            temp_status = STATUS_FILE + ".tmp"
+            with open(temp_status, "w") as f:
+                json.dump(status, f, indent=2)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(temp_status, STATUS_FILE)
+        except Exception as e:
+            print(f"[Control] Warning: Failed to update status.json: {e}")
+        
         # Audit Log (non-fatal)
         try:
             audit_entry = {
