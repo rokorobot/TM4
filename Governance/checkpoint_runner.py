@@ -5,9 +5,22 @@ import random
 import hashlib
 import copy
 import os
+import time
 from typing import List, Dict, Any, Tuple, Optional, Protocol
 
 # --- Helper Functions ---
+
+def atomic_replace_with_retry(tmp_path: str, final_path: str, retries: int = 15, delay_s: float = 0.05):
+    """Atomically replace final_path with tmp_path, with retry logic for Windows file locking."""
+    last_err = None
+    for i in range(retries):
+        try:
+            os.replace(tmp_path, final_path)  # atomic when it succeeds
+            return
+        except PermissionError as e:
+            last_err = e
+            time.sleep(delay_s * (i + 1))  # linear backoff
+    raise last_err
 
 def compute_state_hash(state: Dict[str, Any]) -> str:
     """Computes SHA256 hash of the state dictionary."""
@@ -108,7 +121,7 @@ class MockL3Regulator:
             "decision": {
                 "type": decision_type,
                 "rollback_actions": 1 if decision_type == "ROLLBACK" else None,
-                "autonomy_level": "restricted" if decision_type == "DEGRADE_AUTONOMY" else "normal",
+                "autonomy_level": "low" if decision_type == "DEGRADE_AUTONOMY" else "normal",
                 "next_steps": ["resume execution"]
             },
             "notes": f"Automated checkpoint. Triggers: {[t['type'] for t in fired_triggers]}"
@@ -137,8 +150,14 @@ class CheckpointRunner:
         self.l3_regulator = l3_regulator if l3_regulator else MockL3Regulator()
         
         self.status_file = os.getenv("TM4_STATUS_FILE", "mvp/data/genome/status.json")
+        self.control_file = os.path.join(os.path.dirname(self.status_file), "control.json")
         
         # Operator-Critical State Tracking
+        self.control_state = "RUNNING"
+        self.last_intent = None
+        self.last_intent_nonce = None
+        self.last_intent_applied_at_utc = None
+        
         self.consecutive_failures = 0
         self.last_error_summary = None
         self.last_error_ts_utc = None
@@ -165,7 +184,11 @@ class CheckpointRunner:
             
         # Determine recommended action
         rec_action = "Monitor"
-        if self.consecutive_failures > 3:
+        if self.last_intent == "PAUSE":
+            rec_action = "System Paused by Operator"
+        elif self.last_intent == "HALT":
+            rec_action = "System Halted by Operator"
+        elif self.consecutive_failures > 3:
             rec_action = "Investigate: High Failure Rate"
         elif decision and decision.get("type") == "ROLLBACK":
             rec_action = "Verify Rollback Stability"
@@ -182,6 +205,11 @@ class CheckpointRunner:
             "status_version": 1,
             "ts_utc": now_iso,
             "cycle_id": step,
+            "operator_intent": self.last_intent, # Deprecated but kept for compat
+            "control_state": self.control_state,
+            "last_intent": self.last_intent,
+            "last_intent_nonce": self.last_intent_nonce,
+            "last_intent_applied_at_utc": self.last_intent_applied_at_utc,
             "consecutive_failures": self.consecutive_failures,
             "last_error_summary": self.last_error_summary,
             "last_error_ts_utc": self.last_error_ts_utc,
@@ -201,7 +229,7 @@ class CheckpointRunner:
             }
         }
         
-        # 1. Atomic Write to status.json
+        # 1. Atomic Write to status.json (with retry for Windows file locking)
         temp_file = self.status_file + ".tmp"
         try:
             os.makedirs(os.path.dirname(self.status_file), exist_ok=True)
@@ -209,7 +237,7 @@ class CheckpointRunner:
                 json.dump(status, f, indent=2)
                 f.flush()
                 os.fsync(f.fileno()) # Ensure write to disk
-            os.replace(temp_file, self.status_file) # Atomic rename
+            atomic_replace_with_retry(temp_file, self.status_file) # Atomic rename with retry
         except Exception as e:
             print(f"[Runner] Failed to write status file: {e}")
             
@@ -249,6 +277,44 @@ class CheckpointRunner:
     def run_loop(self, max_steps=50):
         step = 0
         while step < max_steps:
+            # 0) Check Operator Control
+            if os.path.exists(self.control_file):
+                try:
+                    with open(self.control_file, "r") as f:
+                        control = json.load(f)
+                        intent = control.get("intent")
+                        nonce = control.get("nonce")
+                        
+                        # Idempotency check
+                        if nonce != self.last_intent_nonce:
+                            self.last_intent = intent
+                            self.last_intent_nonce = nonce
+                            self.last_intent_applied_at_utc = datetime.datetime.now(datetime.timezone.utc).isoformat()
+                            
+                            # Apply Intent
+                            if intent == "PAUSE":
+                                self.control_state = "PAUSED"
+                            elif intent == "HALT":
+                                self.control_state = "HALTED"
+                            elif intent == "RESUME":
+                                self.control_state = "RUNNING"
+                                
+                except Exception:
+                    pass
+            
+            if self.control_state == "PAUSED":
+                if step % 10 == 0: # Log occasionally
+                    print(f"System PAUSED by operator. Cycle {step}")
+                self._write_status(step)
+                time.sleep(1) # Safe idle
+                continue
+            elif self.control_state == "HALTED":
+                print(f"System HALTED by operator. Cycle {step}")
+                # Write final status with HALT decision
+                final_decision = {"type": "HALT", "autonomy_level": "low", "next_steps": ["manual restart required"]}
+                self._write_status(step, decision=final_decision)
+                break
+                
             # print(f"\n--- Step {step + 1} ---")
             
             # 1) Select next actor / agent and propose an action
@@ -518,4 +584,4 @@ class CheckpointRunner:
 
 if __name__ == "__main__":
     runner = CheckpointRunner()
-    runner.run_loop(max_steps=20)
+    runner.run_loop(max_steps=50)

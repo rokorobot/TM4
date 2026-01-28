@@ -7,6 +7,7 @@
 The **Governance/** directory encodes *who may decide what*, *how change is approved*, and *how drift or incidents are handled*.
 Governance is a **first-class system component**, not an afterthought.
 
+Operational constraints documented in Governance/OPS/ are normative for safe execution and must be respected by operators, agents, and deployments
 ---
 
 ## Normative Authority Anchor
@@ -45,6 +46,14 @@ Governance exists to preserve:
  ├── Review_Protocols.md
  ├── Regression_Invalidation_Rules.md
  ├── Governance_Change_Log.md
+ ├── OPS/                          # Operational constraints (MUST READ)
+ │   ├── README.md
+ │   ├── ATOMIC_WRITE_GUARANTEES.md
+ │   ├── WINDOWS_FILE_LOCKING.md
+ │   ├── CONTROL_ENDPOINT_IDEMPOTENCY.md
+ │   ├── AUDIT_LOGGING_FAILURES.md
+ │   ├── CLOCK_SKEW_AND_UTC.md
+ │   └── SIGNAL_HANDLING_WINDOWS_VS_LINUX.md
  └── Incident_Reports/
      └── README.md
 
@@ -125,6 +134,24 @@ Handles:
 - corrective actions
 
 Incidents are **explicitly documented**, never hidden.
+
+---
+
+### OPS/ (Operational Constraints)
+Documents:
+- Platform-specific behavior (Windows file locking, signal handling)
+- Operational invariants (atomic writes, idempotency, audit failures)
+- Known failure modes and mitigations
+- Runbook knowledge for operators
+
+**Critical**: OPS documents define **environmental constraints that governance assumes are satisfied**.
+
+See [`OPS/README.md`](file:///c:/Projects/Thinking%20Machine%204.0/ThinkingMachine-4.0-main/Governance/OPS/README.md) for complete documentation.
+
+**Severity levels**:
+- **MUST**: Required for correct/safe operation
+- **WARN**: Known risk with safe mitigation
+- **INFO**: Awareness only
 
 ---
 

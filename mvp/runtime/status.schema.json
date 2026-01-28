@@ -3,85 +3,73 @@
     "title": "Thinking Machine 4.0 Status Schema",
     "version": 1,
     "type": "object",
-    "required": [
-        "status_version",
-        "ts_utc",
-        "cycle_id",
-        "latest_decision",
-        "metrics"
-    ],
-    "additionalProperties": true,
     "properties": {
-        "status_version": {
-            "type": "integer",
-            "const": 1
-        },
-        "ts_utc": {
-            "type": "string",
-            "format": "date-time"
-        },
-        "cycle_id": {
-            "type": "integer"
-        },
-        "consecutive_failures": {
-            "type": "integer"
-        },
-        "last_error_summary": {
-            "type": [
-                "string",
-                "null"
-            ]
-        },
-        "last_error_ts_utc": {
-            "type": [
-                "string",
-                "null"
-            ],
-            "format": "date-time"
-        },
-        "last_ok_ts_utc": {
-            "type": [
-                "string",
-                "null"
-            ],
-            "format": "date-time"
-        },
-        "last_run_path": {
-            "type": [
-                "string",
-                "null"
-            ]
-        },
-        "genome_hash": {
-            "type": "string"
-        },
-        "policy_config_hash": {
-            "type": "string"
-        },
         "latest_decision": {
             "type": [
                 "object",
                 "null"
             ],
+            "required": [
+                "type"
+            ],
             "properties": {
                 "type": {
-                    "type": "string"
+                    "type": "string",
+                    "enum": [
+                        "CONTINUE",
+                        "HALT",
+                        "ROLLBACK",
+                        "PAUSE",
+                        "REPLAN",
+                        "DEGRADE_AUTONOMY",
+                        "ESCALATE_HUMAN",
+                        "SPLIT_AND_COMPARE"
+                    ]
                 },
                 "next_steps": {
                     "type": "array",
                     "items": {
                         "type": "string"
                     }
+                },
+                "autonomy_level": {
+                    "type": "string",
+                    "enum": [
+                        "low",
+                        "normal",
+                        "high",
+                        "restricted"
+                    ]
                 }
             },
-            "required": [
-                "type"
-            ]
+            "additionalProperties": true
         },
         "violations": {
             "type": "array",
             "items": {
-                "type": "object"
+                "type": "object",
+                "required": [
+                    "severity",
+                    "message"
+                ],
+                "properties": {
+                    "severity": {
+                        "type": "string",
+                        "enum": [
+                            "low",
+                            "medium",
+                            "high",
+                            "critical"
+                        ]
+                    },
+                    "rule_id": {
+                        "type": "string"
+                    },
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "additionalProperties": true
             }
         },
         "warnings": {
@@ -106,7 +94,8 @@
                     "type": "integer"
                 },
                 "uptime_s": {
-                    "type": "number"
+                    "type": "number",
+                    "minimum": 0
                 }
             },
             "required": [

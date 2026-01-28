@@ -11,6 +11,10 @@ Type=simple
 
 # Execution
 WorkingDirectory=/opt/tm4
+Environment="TM4_STATUS_FILE=/opt/tm4/mvp/data/genome/status.json"
+Environment="TM4_STUCK_THRESHOLD_S=180"
+Environment="TM4_DASH_HOST=127.0.0.1"
+Environment="TM4_DASH_PORT=8000"
 ExecStart=/opt/tm4/.venv/bin/uvicorn server.dashboard:app --host 127.0.0.1 --port 8000
 
 # Security & Reliability

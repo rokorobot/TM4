@@ -12,6 +12,7 @@ Type=simple
 
 # Execution
 WorkingDirectory=/opt/tm4
+Environment="TM4_STATUS_FILE=/opt/tm4/mvp/data/genome/status.json"
 ExecStart=/opt/tm4/server/run_tm4_governance.sh
 
 # Security & Reliability
