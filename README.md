@@ -1,8 +1,8 @@
 # Thinking Machine 4.0 (TM 4.0)
 
-**Thinking Machine 4.0** is an **Autonomous, Self-Improving, Governed Intelligence**.
+**Thinking Machine 4.0** is a **Governed Evolutionary Prompt Optimization Engine with Deterministic Validation and Autonomy Delegation.**
 
-Unlike its predecessor (TM 3.0), which was a static system defined by fixed prompts, TM 4.0 is designed to **evolve** its own reasoning strategies while maintaining strict L4 Governance constraints.
+Unlike standard agent wrappers that rely on open-ended tool loops, TM 4.0 is designed to **deterministically evolve** its own reasoning strategies using game-theoretic tournament validation while maintaining strict, immutable L4 Governance constraints.
 
 ---
 
@@ -61,9 +61,9 @@ thinking-machine-4.0/
 
 ---
 
-## Current Status: PROJECT COMPLETE (January 2026)
+## Current Status: CORE ARCHITECTURE COMPLETE (Research-Grade)
 
-We have successfully executed the full evolutionary roadmap. Thinking Machine 4.0 is now a live, self-improving autonomous agent.
+We have successfully executed the core evolutionary roadmap. Thinking Machine 4.0 operates as an autonomous, self-optimizing engine with validated internal experiments. It is currently in a *Research-Complete* state, not an Enterprise-Certified deployment state.
 
 ### Completed Milestones
 *   ✅ **Phase 1: Infrastructure (The Body)**
@@ -83,7 +83,20 @@ We have successfully executed the full evolutionary roadmap. Thinking Machine 4.
     *   **Autonomy Tokens:** Cryptographic delegation of self-modification rights.
     *   **Safety Harness:** Monotonic constraints and allowlists preventing "accidental AGI" escalation.
 
-**The Thinking Machine is now capable of recursive self-improvement within governed safety bounds.**
+**The Thinking Machine core loop is fundamentally capable of bounded recursive self-improvement.**
+
+### Architectural Maturity Evaluation
+| Domain | Status |
+| :--- | :--- |
+| **Recursive reasoning** | ✔️ Implemented |
+| **Mutation validation (Tournament)** | ✔️ Implemented |
+| **Governance constraints** | ✔️ Structured & Active |
+| **Deterministic benchmarking** | ✔️ Proven empirically (EXP-AUT-0001 - 0004) |
+| **Distributed scaling** | ❌ Not proven |
+| **Multi-agent orchestration** | ⚠️ Conceptual / Baseline |
+| **Cloud deployment validation** | ⚠️ Not formally tested under load |
+| **Enterprise compliance mapping (SOC2, etc)**| ❌ Not mapped |
+| **Security threat modeling** | ❌ Not formalized |
 
 ---
 
@@ -102,25 +115,24 @@ TM 4.0 features a fully integrated synthetic evolution platform capable of deter
 
 ---
 
-## Enterprise Value Proposition
-Thinking Machine 4.0 is engineered addresses the critical blockers for Enterprise GenAI adoption:
+## Enterprise Value Proposition (The Moat)
+Most agent frameworks provide tool calls, memory context, and basic reflection loops. TM 4.0 provides a structurally secure scaling mechanism. The core breakthrough is the combination of **Mutation + Tournament + Immutable Constitution + Tokenized Autonomy**.
 
-1.  **Governance Layer (L4: The Guardian)**
-    *   *Problem:* Enterprises cannot risk AI models generating illegal, biased, or harmful content.
-    *   *Solution:* A dedicated L4 Guardian intercepts all outputs, strictly enforcing an immutable "Constitution" (`policies.json`). This ensures compliance regardless of the underlying model's behavior.
+1.  **Immutable Governance (L4: The Guardian)**
+    *   *Problem:* Open-ended agents naturally drift outside of compliance or bounds, generating illegal, biased, or functionally useless output. 
+    *   *Solution:* A dedicated L4 Guardian intercepts all outputs, strictly enforcing an immutable "Constitution" (`policies.json`). This ensures alignment regardless of the underlying model's behavior.
 
-2.  **Deterministic Evaluation (CI/CD for AI)**
-    *   *Problem:* Updating prompts is risky; "fixing" one use case often breaks ten others.
-    *   *Solution:* The **Tournament Engine** scientifically proves that Version B outperforms Version A before deployment. No change is merged without winning a statistical A/B test.
+2.  **Deterministic Evaluation (CI/CD for Intelligence)**
+    *   *Problem:* Manually updating prompt strings is risky; "fixing" one capability often degrades performance elsewhere.
+    *   *Solution:* The **Tournament Engine** scientifically proves that Mutant Version B outperforms Baseline Version A across the entire evaluation suite before deployment. No change is merged without winning a statistical and functional validation test.
 
-3.  **Traceability (L3: Audit Logs)**
-    *   *Problem:* Regulators demand explanations for AI decisions.
-    *   *Solution:* Every thought, critique, and decision is recorded in immutable, millisecond-precise JSONL traces. The entire "Chain of Thought" is fully auditable.
----
-
-4.  **Autonomy Tokens (L4: The Permission Slip)**
-    *   *Problem:* Autonomous agents can drift or become dangerous if left unchecked.
+3.  **Traceable Autonomy Tokens**
+    *   *Problem:* Autonomous systems can become dangerous or financially unbounded if given infinite depth recursion permissions.
     *   *Solution:* Autonomy is never implicit. It must be cryptographically delegated via **Autonomy Tokens** (`AUT-TOK-YYYYMMDD-001.json`) with strict expiration, scope, and budget limits.
+
+4.  **Audit Dominance (L3)**
+    *   *Problem:* Regulators demand causal explanations for AI-driven decisions.
+    *   *Solution:* Every thought, proposal, critique, and decision is recorded in immutable, millisecond-precise JSONL traces (`trace.jsonl`). The framework translates opaque LLM operations into transparent logical arrays.
 
 ---
 
