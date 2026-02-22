@@ -1,0 +1,45 @@
+{
+  "match_id": "ad540c41-8969-4f96-8c17-e076ec1eb02c",
+  "winner": "TIE",
+  "final_score_a": 90.71428571428571,
+  "final_score_b": 90.71428571428571,
+  "details": [
+    {
+      "task": "fib_happy",
+      "score_a": 100.0,
+      "score_b": 100.0
+    },
+    {
+      "task": "fib_bad_input",
+      "score_a": 100.0,
+      "score_b": 100.0
+    },
+    {
+      "task": "fib_bool_input",
+      "score_a": 100.0,
+      "score_b": 100.0
+    },
+    {
+      "task": "fib_edge_case",
+      "score_a": 100.0,
+      "score_b": 100.0
+    },
+    {
+      "task": "fib_perf",
+      "score_a": 100.0,
+      "score_b": 100.0
+    },
+    {
+      "task": "fib_mod_big_n",
+      "score_a": 35.0,
+      "score_b": 35.0
+    },
+    {
+      "task": "fib_big_n",
+      "score_a": 100.0,
+      "score_b": 100.0
+    }
+  ],
+  "scoring_version": "v4",
+  "task_contract_version": "fib_contract_v4"
+}

@@ -1,0 +1,26 @@
+{
+    "run_timestamp": "2026-02-21T13:13:31Z",
+    "status": "IGNITION_ACHIEVED",
+    "experiment_axis": "EXP-AUT-0004",
+    "model": "qwen2.5:3b (Ollama)",
+    "evaluation_version": "v4",
+    "task_contract_version": "fib_contract_v4",
+    "environment": "Windows / .venv Python 3.x",
+    "constraints": {
+        "execution_timeout_sec": 2.0,
+        "required_algebraic_identities": [
+            "fd(k>>1)",
+            "modulo safety",
+            "fd(n)[0] extraction"
+        ]
+    },
+    "steering_strength": "strict_identity_equivalence",
+    "mutants_generated": 1,
+    "metrics": {
+        "ttc_generations": 1,
+        "mutation_cycles_total": 1,
+        "first_100_score_generation": 1
+    },
+    "convergent_score_baseline": 100.0,
+    "convergent_score_mutant": 100.0
+}

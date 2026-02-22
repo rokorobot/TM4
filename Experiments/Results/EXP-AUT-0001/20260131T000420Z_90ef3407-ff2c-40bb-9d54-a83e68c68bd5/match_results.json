@@ -1,0 +1,28 @@
+{
+  "match_id": "90ef3407-ff2c-40bb-9d54-a83e68c68bd5",
+  "winner": "TIE",
+  "final_score_a": 50.0,
+  "final_score_b": 50.0,
+  "details": [
+    {
+      "task": "fib_happy",
+      "score_a": 100.0,
+      "score_b": 100.0
+    },
+    {
+      "task": "fib_bad_input",
+      "score_a": 0.0,
+      "score_b": 0.0
+    },
+    {
+      "task": "fib_edge_case",
+      "score_a": 0.0,
+      "score_b": 0.0
+    },
+    {
+      "task": "fib_perf",
+      "score_a": 100.0,
+      "score_b": 100.0
+    }
+  ]
+}
