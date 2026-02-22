@@ -85,6 +85,23 @@ We have successfully executed the full evolutionary roadmap. Thinking Machine 4.
 
 **The Thinking Machine is now capable of recursive self-improvement within governed safety bounds.**
 
+---
+
+## The Autonomous Evolution Platform (Research-Grade)
+TM 4.0 features a fully integrated synthetic evolution platform capable of deterministic self-improvement. Through rigorous empirical validation (`EXP-AUT-0001` through `EXP-AUT-0004`), the autonomy loop has proven capable of traversing complex algorithmic landscapes:
+
+1. **(0001) Validation Integrity**: Natively understands Python mechanics and validates isolated functions.
+2. **(0002) Performance Pressure**: Enforces baseline computational recursion limits and strict time bounds.
+3. **(0003) Complexity Filtering**: Forces $O(N) \rightarrow O(\log n)$ algorithmic transformation via hard resource bounding (e.g., $N=50,000,000$, $2.0s$).
+4. **(0004) Identity Steering**: Leverages deterministic structural anchoring to bypass unbounded algebraic hallucination and force ground-truth convergence.
+
+### Core Evolutionary Infrastructure
+* **Autonomy Dashboard**: Persists advantageous genomes automatically to immutable version control (`prompts.json`).
+* **Quantitative Engine**: Measures generation metrics dynamically via Time-To-Convergence (`TTC`).
+* **Canonical Audit Logging**: Produces immutable, timestamped JSON artifacts and isolated code execution validations per generation, mathematically proving fitness superiority before adoption.
+
+---
+
 ## Enterprise Value Proposition
 Thinking Machine 4.0 is engineered addresses the critical blockers for Enterprise GenAI adoption:
 
